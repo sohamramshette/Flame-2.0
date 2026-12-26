@@ -17,7 +17,12 @@ const SUBGROUP_OR_WITHDRAWN_RE =
 const END_SECTION_HEADING_RE =
   /^(?:external links|see also|references|further reading|bibliography|notes|sources|citations)\b/i;
 const TOC_OR_EXHIBITS_RE =
-  /(?:\(b\)\s*exhibits:|table of contents|incorporated herein by reference|item\s+15\.\s*exhibits)/i;
+  /(?:\(b\)\s*exhibits:|table of contents|incorporated herein by reference|item\s+15\.\s*exhibits|index\s+(?:for|to)\s+notes\s+to\s+consolidated)/i;
+const CASE_CAPTION_HEADER_RE = /\bargued\b[\s\S]{0,120}\bdecided\b/i;
+const BALANCE_SHEET_QUERY_RE = /\bbalance\s+sheets?\b|\bstatements?\s+of\s+financial\s+position\b/i;
+const BALANCE_SHEET_BODY_RE = /\bconsolidated\s+balance\s+sheets?\b|\bstatements?\s+of\s+financial\s+position\b/i;
+const INCOME_STMT_QUERY_RE = /\bincome\s+statements?\b|\bstatements?\s+of\s+(?:operations|earnings)\b/i;
+const INCOME_STMT_BODY_RE = /\bconsolidated\s+statements?\s+of\s+(?:operations|income|earnings)\b/i;
 const LEAD_FACT_INTENT_RE =
   /\b(?:born|birth|died|death|founded|launched|launch|named for|namesake|designed|discovered|invented|biography|opened)\b/i;
 const MARKDOWN_TABLE_RE = /\|[\s-]{3,}\|/;
@@ -135,8 +140,14 @@ export function rankSlices(query, slices, options = {}) {
       score += numericMatchBonus;
 
       // Reward distinct query-term coverage and rare terms inside the slice's OWN body text
-      // (prevents short metadata banners, TOC pages, and long case-caption headings from dominating).
-      if (slices.length > 1 && queryTerms.length > 1) {
+      // (skip tiny leading metadata/RFC banner headers so they cannot dominate long specs).
+      const contentText = slice.content || "";
+      const isTinyLeadingBanner =
+        originalPosition === 0 &&
+        slices.length > 3 &&
+        slice.type === "table" &&
+        contentText.length < 220;
+      if (slices.length > 1 && queryTerms.length > 1 && !isTinyLeadingBanner) {
         const bodySet = bodyTokenSets[originalPosition];
         let bodyHits = 0;
         let rareBodyHits = 0;
@@ -152,8 +163,12 @@ export function rankSlices(query, slices, options = {}) {
         score += Math.min(4.5, rareBodyHits * 1.5);
       }
 
+      if (isTinyLeadingBanner && slice.type === "table") {
+        score -= 6.0;
+      }
+
       if (quotedPhrases.length > 0) {
-        const lowerCombined = `${slice.heading || ""}\n${slice.content || ""}`.toLowerCase();
+        const lowerCombined = `${slice.heading || ""}\n${contentText}`.toLowerCase();
         for (const phrase of quotedPhrases) {
           if (lowerCombined.includes(phrase)) {
             score += 1.5;
@@ -169,24 +184,48 @@ export function rankSlices(query, slices, options = {}) {
         score -= 4.0;
       }
 
-      if (!queryWantsExhibits && slices.length > 2 && TOC_OR_EXHIBITS_RE.test((slice.content || "").slice(0, 600))) {
+      if (!queryWantsExhibits && slices.length > 2 && TOC_OR_EXHIBITS_RE.test(contentText.slice(0, 600))) {
         score -= 3.5;
       }
 
-      if (queryWantsLeadFact && originalPosition <= 1 && !END_SECTION_HEADING_RE.test(String(slice.heading || "").trim())) {
+      if (BALANCE_SHEET_QUERY_RE.test(queryText) && BALANCE_SHEET_BODY_RE.test(contentText.slice(0, 600))) {
+        score += 3.5;
+      }
+      if (INCOME_STMT_QUERY_RE.test(queryText) && INCOME_STMT_BODY_RE.test(contentText.slice(0, 600))) {
         score += 3.0;
+      }
+
+      if (
+        /\bmajority opinion\b/i.test(queryText) &&
+        originalPosition === 0 &&
+        slices.length > 3 &&
+        CASE_CAPTION_HEADER_RE.test(contentText.slice(0, 500))
+      ) {
+        score -= 5.0;
+      }
+
+      if (
+        queryWantsLeadFact &&
+        originalPosition <= 1 &&
+        contentText.length >= 250 &&
+        !END_SECTION_HEADING_RE.test(String(slice.heading || "").trim())
+      ) {
+        score += 4.5;
       }
 
       if (queryWantsTableOrRanking) {
         const headingText = String(slice.heading || "");
-        const contentText = slice.content || "";
         const isSubstantialTable = contentText.length >= 250;
         const isPureTable = slice.type === "table" && isSubstantialTable;
         const hasTable = isPureTable || (isSubstantialTable && MARKDOWN_TABLE_RE.test(contentText));
+        const tableRowCount = hasTable ? (contentText.match(/\n\|/g) || []).length : 0;
         if (isPureTable) {
           score += 3.2;
         } else if (hasTable) {
           score += 2.2;
+        }
+        if (tableRowCount >= 12) {
+          score += 4.0;
         }
         if (SUMMARY_TABLE_HEADING_RE.test(headingText)) {
           score += 2.2;

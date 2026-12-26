@@ -7,7 +7,7 @@ const USER_AGENT =
   "SmartSlice/1.0 (+https://github.com/sohamramshette/Flame-2.0; research-extraction-agent)";
 
 const SKIP_WIKI_QUERY_RE =
-  /\b(?:10-k|10-q|form 10|annual report|balance sheets?|income statements?|cash flow|release log|rfc\s*\d+|pep\s*\d+|iana\b|postgresql\s+\d+|official\s+\w+\s+blog|release notes?)\b/i;
+  /\b(?:10-k|10-q|form 10|annual report|balance sheets?|income statements?|cash flow|release log|rfc\s*\d+|pep\s*\d+|iana\b|postgresql\s+\d+|official\s+\w+\s+blog|release notes?|production review|launch review|paid plan|pricing)\b/i;
 
 const MULTIHOP_BIO_RE =
   /\b(?:birth|born|biography|founder|designed|architect|discovered|laureate|nobel|namesake|named for|who|explorer|co-laureate)\b/i;
@@ -119,7 +119,9 @@ export async function searchWikipedia(query, deps = {}) {
       const hit = hits[i];
       const title = String(hit?.title || "").trim();
       const snippet = stripHtmlTags(hit?.snippet || "");
-      if (!title || !isRelevantWikiHit(rawQuery, title, snippet)) continue;
+      if (!title) continue;
+      if (/^list of\b/i.test(title) && !/\blist\b/i.test(rawQuery)) continue;
+      if (!isRelevantWikiHit(rawQuery, title, snippet)) continue;
       const articleUrl = normalizeCacheUrl(
         `https://en.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, "_"))}`
       );

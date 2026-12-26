@@ -86,7 +86,10 @@ async function searchSecEdgar(rawQuery, deps = {}) {
       if (src.form && String(src.form).toUpperCase() !== form) {
         continue;
       }
-      if (src.file_type && !/^10-[KQ]/i.test(String(src.file_type))) {
+      if (src.file_type && String(src.file_type).toUpperCase() !== form) {
+        continue;
+      }
+      if (form === "10-K" && /10q|10-q/i.test(String(hit?._id || ""))) {
         continue;
       }
       const displayNames = Array.isArray(src.display_names) ? src.display_names.join(" ").toLowerCase() : "";

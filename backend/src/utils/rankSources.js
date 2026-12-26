@@ -87,7 +87,7 @@ const IR_SUBDOMAIN_RE = /^(?:ir|investors?|investor)\./i;
 const SOCIAL_VIDEO_HOST_RE =
   /(?:^|\.)(?:youtube\.com|youtu\.be|facebook\.com|fb\.com|instagram\.com|threads\.com|threads\.net|tiktok\.com|twitter\.com|x\.com|reddit\.com|quora\.com|pinterest\.com|linkedin\.com)$/i;
 const LOW_VALUE_AGGREGATOR_RE =
-  /(?:^|\.)(?:unanswered\.io|devnewsletter\.com|versio\.io|noizz\.io|rfp\.wiki|historysnob\.com|humansofhistory\.com|takemeback\.to|worldofhistorycheatsheet\.com|whereig\.com|quadrodemedalhas\.com|thestatuscode\.com|networkutility\.org|kids\.kiddle\.co|vedantu\.com|chegg\.com|coursehero\.com|sporcle\.com|peerspot\.com|capterra\.com|g2\.com|gartner\.com|producthunt\.com)$/i;
+  /(?:^|\.)(?:unanswered\.io|devnewsletter\.com|versio\.io|noizz\.io|rfp\.wiki|historysnob\.com|humansofhistory\.com|takemeback\.to|worldofhistorycheatsheet\.com|whereig\.com|quadrodemedalhas\.com|thestatuscode\.com|networkutility\.org|kids\.kiddle\.co|vedantu\.com|chegg\.com|coursehero\.com|sporcle\.com|peerspot\.com|capterra\.com|g2\.com|gartner\.com|producthunt\.com|legalclarity\.org|grokipedia\.com|shunhospital\.com|alchetron\.com|handwiki\.org|anygen\.io|natecue\.com|activepieces\.com|buildoto\.com|latestat\.com|upgradedjango\.com|osseva\.io|loopaloo\.com|trivcentral\.com)$/i;
 const UNTRUSTED_PATH_RE = /\/(?:reviews?|comments?|forum|forums|discuss|community|threads?)\b/i;
 const MEASUREMENT_TERMS = [
   "benchmark",

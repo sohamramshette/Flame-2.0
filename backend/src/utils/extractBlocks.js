@@ -52,7 +52,9 @@ function parseTableElement($, tableEl, baseUrl) {
         for (let r = 0; r < rowspan; r += 1) {
           if (!grid[rowIndex + r]) grid[rowIndex + r] = [];
           for (let c = 0; c < colspan; c += 1) {
-            grid[rowIndex + r][colIndex + c] = text;
+            // Place text once for colspan; leave spanned slots empty so colspan never duplicates text
+            // while genuinely repeated values in separate cells (e.g. 2023=100, 2024=100) stay intact.
+            grid[rowIndex + r][colIndex + c] = c === 0 ? text : "";
           }
         }
 
@@ -70,14 +72,27 @@ function parseTableElement($, tableEl, baseUrl) {
     return null;
   }
 
+  // Remove completely empty spacer columns (common in SEC EDGAR filings) to save tokens
+  // and prevent single balance sheets from splitting mid-table.
+  const maxCols = Math.max(...normalizedGrid.map((row) => row.length));
+  const keepColIndices = [];
+  for (let c = 0; c < maxCols; c += 1) {
+    if (normalizedGrid.some((row) => String(row[c] ?? "").trim() !== "")) {
+      keepColIndices.push(c);
+    }
+  }
+  const compactGrid = keepColIndices.length > 0 && keepColIndices.length < maxCols
+    ? normalizedGrid.map((row) => keepColIndices.map((c) => row[c] ?? ""))
+    : normalizedGrid;
+
   const hasThead = table.find("thead tr").length > 0;
   const firstRowAllTh = rawRows[0]?.length > 0 && rawRows[0].every((c) => c.isHeader);
   let headers = [];
-  let bodyRows = normalizedGrid;
+  let bodyRows = compactGrid;
 
   if (hasThead || firstRowAllTh) {
-    headers = normalizedGrid[0].map((cell) => cell ?? "");
-    bodyRows = normalizedGrid.slice(1);
+    headers = compactGrid[0].map((cell) => cell ?? "");
+    bodyRows = compactGrid.slice(1);
   }
 
   const rowHeaders = [];
