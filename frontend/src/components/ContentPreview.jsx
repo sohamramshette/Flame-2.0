@@ -1,49 +1,53 @@
-export default function ContentPreview({ opened, sourceUrl, sliceTitle }) {
-  if (!opened) return null;
-  const warnings = Array.isArray(opened.warnings) ? opened.warnings : [];
+import { useState } from "react";
+
+export default function ContentPreview({ opened, sourceUrl }) {
+  const [copied, setCopied] = useState(false);
+
+  async function handleCopy() {
+    if (!opened?.content || !navigator.clipboard) return;
+    try {
+      await navigator.clipboard.writeText(opened.content);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Ignore clipboard permission errors
+    }
+  }
 
   return (
-    <section className="content-preview" aria-label="Extracted slice content">
-      <div className="preview-header">
-        <div>
-          <span className="eyebrow">Extracted Content</span>
-          <h3 className="preview-title">{sliceTitle || opened.slice_id}</h3>
+    <div className="content-preview">
+      <div className="content-meta">
+        <div className="content-meta-badges">
+          <span className={`result-type result-type-${opened.kind || "section"}`}>
+            {(opened.kind || "section").toUpperCase()}
+          </span>
+          <span className="slice-id-label"><code>{opened.slice_id}</code></span>
+          {opened.date && <span className="date-badge">Date: {opened.date}</span>}
         </div>
-        <span className={`badge ${opened.kind === "table" ? "badge-table" : "badge-section"}`}>
-          {opened.kind === "table" ? "TABLE" : "SECTION"}
-        </span>
+        <button type="button" className="copy-button" onClick={handleCopy}>
+          {copied ? "Copied" : "Copy content"}
+        </button>
       </div>
 
-      <div className="preview-meta">
-        <span>
-          Slice ID: <code>{opened.slice_id}</code>
-        </span>
-        {opened.date && <span>Date: {opened.date}</span>}
-      </div>
+      <pre className={`extracted-content${opened.kind === "table" ? " is-table" : ""}`}>
+        {opened.content}
+      </pre>
 
-      <pre className="extracted-content">{opened.content}</pre>
-
-      {warnings.length > 0 && (
-        <div className="warnings-list" role="note" aria-label="Extraction warnings">
-          {warnings.map((warning, index) => (
-            <p className="warning-item" key={`${warning?.code || "warn"}-${index}`}>
-              <span className="warning-code">{warning?.code || "other"}</span>
-              <span>{typeof warning === "string" ? warning : warning?.detail || "Warning reported."}</span>
+      {Array.isArray(opened.warnings) && opened.warnings.length > 0 && (
+        <div className="warnings-list">
+          {opened.warnings.map((warning, idx) => (
+            <p className="warning-message" key={`${warning.code}-${idx}`}>
+              <strong>[{warning.code}]</strong> {warning.detail}
             </p>
           ))}
         </div>
       )}
 
       {sourceUrl && (
-        <a
-          className="source-link"
-          href={sourceUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          View source page <span aria-hidden="true">↗</span>
+        <a className="source-link" href={sourceUrl} target="_blank" rel="noreferrer">
+          Source: {sourceUrl} <span aria-hidden="true">↗</span>
         </a>
       )}
-    </section>
+    </div>
   );
 }
