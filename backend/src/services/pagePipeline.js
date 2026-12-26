@@ -1,4 +1,5 @@
 import { fetchPage } from "./fetchPage.js";
+import { resolveAccountCookie } from "./accountAuth.js";
 import { parsePage } from "./parser.js";
 import { extractContent } from "./extractContent.js";
 import { extractPdfContent } from "./extractPdf.js";
@@ -14,7 +15,10 @@ import { emitDiagnostic } from "../utils/diagnostics.js";
 export async function processPage(url, options = {}, deps = {}) {
   const startedAt = performance.now();
   const fetchFn = deps.fetchPage || fetchPage;
-  const hasAccountAuth = Boolean(options.account?.cookie && options.account.cookie.trim());
+  const hasAccountAuth = Boolean(
+    (options.account?.cookie && options.account.cookie.trim()) ||
+    (options.account?.login_url && options.account?.username && options.account?.password)
+  );
   const cache = (options.bypassCache || hasAccountAuth) ? null : (deps.cache || defaultPageCache);
   let cacheHit = Boolean(cache);
   let fetchStatus = null;
@@ -29,7 +33,9 @@ export async function processPage(url, options = {}, deps = {}) {
     };
     const fetchStartedAt = performance.now();
     const allowPdf = process.env.SMARTSLICE_ENABLE_PDF === "true";
-    const cookieHeader = hasAccountAuth ? options.account.cookie.trim() : undefined;
+    const cookieHeader = hasAccountAuth
+      ? await (deps.resolveAccountCookie || resolveAccountCookie)(options.account, url, fetchDeps)
+      : undefined;
     const fetched = await fetchFn(
       url,
       { ...(options.fetchConfig || {}), allowPdf, ...(cookieHeader ? { cookieHeader } : {}) },

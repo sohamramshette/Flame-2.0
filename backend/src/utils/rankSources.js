@@ -273,6 +273,16 @@ export function rankSources(candidates, options = {}) {
           roleBonus += 2.0;
         }
       } catch {}
+    } else if (typeof options.role === "string" && options.role.trim()) {
+      // General-purpose role matching for arbitrary user roles (e.g. "disaster relief coordinator")
+      const roleTokens = Array.from(new Set(tokenizeText(options.role))).filter((t) => t.length > 2);
+      let directRoleHits = 0;
+      for (const rt of roleTokens) {
+        if (doc.freq.has(rt)) directRoleHits += 1;
+      }
+      if (roleTokens.length > 0) {
+        roleBonus = Math.min(4.0, (directRoleHits / roleTokens.length) * 4.5);
+      }
     }
 
     let freshnessBonus = 0;

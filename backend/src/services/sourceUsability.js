@@ -155,6 +155,9 @@ export async function probeSingleSource(url, options = {}, deps = {}) {
           if (SOCIAL_LOGIN_HOST_RE.test(host) && wordCount < 45) {
             throw new AppError("Social page returned only a thin login/stub shell.", 422, "NO_READABLE_CONTENT");
           }
+          if (/law\.cornell\.edu$/i.test(host) && /^Cases for \d+ U\.S\. \d+/i.test(parsed.title || "")) {
+            throw new AppError("Cornell LII returned a disambiguation stub.", 422, "NO_READABLE_CONTENT");
+          }
         }
       }
     }

@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-26T14:32:04.634Z",
-  "nodeVersion": "v24.24.0",
+  "generatedAt": "2026-12-26T21:02:18.865Z",
+  "nodeVersion": "v24.18.0",
   "results": [
     {
       "experiment": "1_current_default (k1=1.5, b=0.75)",
@@ -13,7 +13,7 @@
         "recallAt10": 1,
         "mrr": 1,
         "ndcgAt5": 1,
-        "avgRankTimeMs": 0.133
+        "avgRankTimeMs": 0.522
       }
     },
     {
@@ -27,7 +27,7 @@
         "recallAt10": 1,
         "mrr": 1,
         "ndcgAt5": 1,
-        "avgRankTimeMs": 0.038
+        "avgRankTimeMs": 0.171
       }
     },
     {
@@ -41,7 +41,7 @@
         "recallAt10": 1,
         "mrr": 1,
         "ndcgAt5": 1,
-        "avgRankTimeMs": 0.033
+        "avgRankTimeMs": 0.137
       }
     },
     {
@@ -55,7 +55,7 @@
         "recallAt10": 1,
         "mrr": 1,
         "ndcgAt5": 1,
-        "avgRankTimeMs": 0.034
+        "avgRankTimeMs": 0.163
       }
     },
     {
@@ -69,7 +69,7 @@
         "recallAt10": 1,
         "mrr": 1,
         "ndcgAt5": 1,
-        "avgRankTimeMs": 0.035
+        "avgRankTimeMs": 0.173
       }
     },
     {
@@ -83,7 +83,7 @@
         "recallAt10": 1,
         "mrr": 1,
         "ndcgAt5": 1,
-        "avgRankTimeMs": 0.029
+        "avgRankTimeMs": 0.141
       }
     },
     {
@@ -97,7 +97,7 @@
         "recallAt10": 1,
         "mrr": 1,
         "ndcgAt5": 1,
-        "avgRankTimeMs": 0.031
+        "avgRankTimeMs": 0.173
       }
     },
     {
@@ -111,7 +111,7 @@
         "recallAt10": 1,
         "mrr": 1,
         "ndcgAt5": 1,
-        "avgRankTimeMs": 0.042
+        "avgRankTimeMs": 0.16
       }
     }
   ]

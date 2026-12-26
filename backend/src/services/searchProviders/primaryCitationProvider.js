@@ -19,6 +19,7 @@ function extractCompanyHint(query) {
   const stopRe = /\b(?:FY\s*\d{4}|20\d{2}|199\d|Form|10-K|10-Q|annual|report|Consolidated|Balance|Income|Cash|Statement|Sheets?|fiscal)\b/i;
   const part = String(query || "").split(stopRe)[0] || "";
   return part
+    .replace(/^the\s+/i, "")
     .replace(/\b(?:Inc\.?|Corp\.?|Corporation|Company|Co\.?|Ltd\.?|LLC|Group|Holdings)\b/gi, "")
     .replace(/[^a-zA-Z0-9&\s'-]/g, " ")
     .replace(/\s+/g, " ")
