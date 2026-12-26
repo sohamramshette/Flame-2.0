@@ -2,6 +2,7 @@ import { processPage } from "../services/pagePipeline.js";
 import { validateOpenRequest } from "../utils/validateContract.js";
 import { AppError } from "../utils/errors.js";
 import { truncateUtf8Safe } from "../utils/truncateUtf8.js";
+import { createRequestId } from "../utils/diagnostics.js";
 
 const MAX_OPEN_RESPONSE_BYTES = 262144;
 const MAX_OPEN_CONTENT_BYTES = 200000;
@@ -19,7 +20,9 @@ export function createOpenController({ processPageFn = processPage } = {}) {
   return async function handleOpen(req, res, next) {
     try {
       const { url, slice_id } = validateOpenRequest(req.body);
-      const result = await processPageFn(url);
+      const result = await processPageFn(url, {
+        diagnostics: { requestId: createRequestId() }
+      });
 
       const slice = result.slices.find((s) => s.sliceId === slice_id);
       if (!slice) {

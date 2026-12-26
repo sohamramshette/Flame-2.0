@@ -3,6 +3,7 @@ import { rankSlices } from "../services/ranker.js";
 import { countTokens } from "../services/tokenizer.js";
 import { validateInspectRequest } from "../utils/validateContract.js";
 import { truncateUtf8Safe } from "../utils/truncateUtf8.js";
+import { createRequestId } from "../utils/diagnostics.js";
 
 const MAX_OUTLINE_SLICES = 200;
 const MAX_INSPECT_RESPONSE_BYTES = 65536;
@@ -49,7 +50,9 @@ export function createInspectController({ processPageFn = processPage } = {}) {
   return async function handleInspect(req, res, next) {
     try {
       const { url, query } = validateInspectRequest(req.body);
-      const result = await processPageFn(url);
+      const result = await processPageFn(url, {
+        diagnostics: { requestId: createRequestId() }
+      });
 
       const warnings = toContractWarnings(result.warnings);
       const ranked = rankSlices(query, result.slices, { pageTitle: result.title });

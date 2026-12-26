@@ -215,6 +215,107 @@ test("rejects upstream HTTP errors", async () => {
   );
 });
 
+test("preserves HTTP status for permanent and exhausted transient upstream failures", async () => {
+  for (const statusCode of [401, 403, 404, 410, 429, 503]) {
+    const { requestImpl, calls } = createMockTransport((_opts, _req, onResponse) => {
+      sendMockResponse(onResponse, {
+        statusCode,
+        headers: { "retry-after": "0" }
+      });
+    });
+
+    await assert.rejects(
+      fetchPage(
+        `https://example.com/status-${statusCode}`,
+        {},
+        { resolveHost: publicDns, requestImpl }
+      ),
+      (error) => error.code === "UPSTREAM_HTTP_ERROR" && error.upstreamStatus === statusCode
+    );
+    assert.equal(calls.length, statusCode === 429 || statusCode === 503 ? 2 : 1);
+  }
+});
+
+test("diagnostics distinguish an upstream HTTP status without logging the URL", async () => {
+  const originalFlag = process.env.SMARTSLICE_DIAGNOSTICS;
+  const originalInfo = console.info;
+  const lines = [];
+  console.info = (line) => lines.push(line);
+  process.env.SMARTSLICE_DIAGNOSTICS = "true";
+
+  const { requestImpl } = createMockTransport((_opts, _req, onResponse) => {
+    sendMockResponse(onResponse, {
+      statusCode: 403,
+      headers: { "content-type": "text/html" },
+      body: "<h1>Forbidden</h1>"
+    });
+  });
+
+  try {
+    await assert.rejects(
+      fetchPage(
+        "https://private-query.example/article?token=hidden",
+        {},
+        { resolveHost: publicDns, requestImpl, diagnostics: { requestId: "fetch-test" } }
+      ),
+      (error) => error.code === "UPSTREAM_HTTP_ERROR" && error.upstreamStatus === 403
+    );
+
+    assert.equal(lines.length, 1);
+    const { elapsedMs, ...diagnostic } = JSON.parse(lines[0]);
+    assert.deepEqual(diagnostic, {
+      event: "fetch.result",
+      requestId: "fetch-test",
+      provider: "webpage",
+      resultCount: 0,
+      httpStatusCategory: "4xx",
+      errorCategory: "upstream_http_403"
+    });
+    assert.ok(Number.isSafeInteger(elapsedMs));
+    assert.doesNotMatch(lines[0], /private-query|token=hidden/);
+  } finally {
+    console.info = originalInfo;
+    if (originalFlag === undefined) delete process.env.SMARTSLICE_DIAGNOSTICS;
+    else process.env.SMARTSLICE_DIAGNOSTICS = originalFlag;
+  }
+});
+
+test("diagnostics classify rejected content separately from upstream HTTP errors", async () => {
+  const originalFlag = process.env.SMARTSLICE_DIAGNOSTICS;
+  const originalInfo = console.info;
+  const lines = [];
+  console.info = (line) => lines.push(line);
+  process.env.SMARTSLICE_DIAGNOSTICS = "true";
+
+  const { requestImpl } = createMockTransport((_opts, _req, onResponse) => {
+    sendMockResponse(onResponse, {
+      statusCode: 200,
+      headers: { "content-type": "application/pdf" },
+      body: "%PDF"
+    });
+  });
+
+  try {
+    await assert.rejects(
+      fetchPage(
+        "https://example.com/report.pdf",
+        {},
+        { resolveHost: publicDns, requestImpl, diagnostics: { requestId: "content-type-test" } }
+      ),
+      { code: "UNSUPPORTED_CONTENT_TYPE" }
+    );
+
+    assert.equal(lines.length, 1);
+    const diagnostic = JSON.parse(lines[0]);
+    assert.equal(diagnostic.httpStatusCategory, "2xx");
+    assert.equal(diagnostic.errorCategory, "unsupported_content_type");
+  } finally {
+    console.info = originalInfo;
+    if (originalFlag === undefined) delete process.env.SMARTSLICE_DIAGNOSTICS;
+    else process.env.SMARTSLICE_DIAGNOSTICS = originalFlag;
+  }
+});
+
 test("aborts and rejects on timeout", async () => {
   const { requestImpl } = createMockTransport(() => {
     // Intentionally never respond

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { rankSlices } from "../src/services/ranker.js";
+import { aggregateIntentCorpus } from "./fixtures/aggregate-intent-corpus.js";
 import { RANKING_FIXTURE_SLICES, RANKING_EVAL_CASES } from "./fixtures/rankingCorpus.js";
 
 test("rankSlices ranks Configuration above Introduction for network timeout query", () => {
@@ -81,4 +82,20 @@ test("internal ranking evaluation achieves high Top-1, Top-3, and MRR on 18 benc
   assert.ok(top1Acc >= 0.85, `Expected Top-1 >= 0.85, got ${top1Acc}`);
   assert.ok(top3Acc >= 0.95, `Expected Top-3 >= 0.95, got ${top3Acc}`);
   assert.ok(mrr >= 0.9, `Expected MRR >= 0.9, got ${mrr}`);
+});
+
+test("aggregate intent preserves an exact-entity category over a generic summary heading", () => {
+  const example = aggregateIntentCorpus.find(
+    (item) => item.id === "northstar-total-category-evidence"
+  );
+  const ranked = rankSlices(example.query, example.slices, { pageTitle: example.pageTitle });
+  assert.equal(ranked[0].slice.sliceId, "revenue-northstar-division-2024");
+});
+
+test("aggregate-intent ranking leaves non-aggregate category queries on their relevant slice", () => {
+  const example = aggregateIntentCorpus.find(
+    (item) => item.id === "northstar-division-no-total"
+  );
+  const ranked = rankSlices(example.query, example.slices, { pageTitle: example.pageTitle });
+  assert.equal(ranked[0].slice.sliceId, "revenue-northstar-division-2024");
 });

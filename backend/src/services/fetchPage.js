@@ -3,6 +3,7 @@ import https from "node:https";
 import zlib from "node:zlib";
 import { validateUrl } from "../utils/validateUrl.js";
 import { FetchError } from "../utils/errors.js";
+import { emitDiagnostic } from "../utils/diagnostics.js";
 
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 const TRANSIENT_HTTP_STATUSES = new Set([429, 503]);
@@ -91,6 +92,13 @@ function extractBaseContentType(headerValue) {
   const raw = String(headerValue || "").trim();
   const match = raw.match(HTML_CONTENT_TYPE_RE);
   return match ? match[1].toLowerCase() : null;
+}
+
+function withUpstreamStatus(error, statusCode) {
+  if (Number.isInteger(statusCode)) {
+    error.upstreamStatus = statusCode;
+  }
+  return error;
 }
 
 function decodeHtml(buffer, contentTypeHeader) {
@@ -199,13 +207,13 @@ function performSingleRequest({ url, hostname, addresses, timeoutMs, maxBytes, r
           });
           return;
         }
-        finish(
-          new FetchError(
-            "UPSTREAM_HTTP_ERROR",
-            `The webpage server returned HTTP ${statusCode}.`,
-            502
-          )
+        const error = new FetchError(
+          "UPSTREAM_HTTP_ERROR",
+          `The webpage server returned HTTP ${statusCode}.`,
+          502
         );
+        error.upstreamStatus = statusCode;
+        finish(error);
         return;
       }
 
@@ -213,13 +221,14 @@ function performSingleRequest({ url, hostname, addresses, timeoutMs, maxBytes, r
       const baseContentType = extractBaseContentType(rawContentType);
       if (!baseContentType) {
         res.resume();
-        finish(
+        finish(withUpstreamStatus(
           new FetchError(
             "UNSUPPORTED_CONTENT_TYPE",
             "The URL did not return supported HTML content.",
             415
-          )
-        );
+          ),
+          statusCode
+        ));
         return;
       }
 
@@ -227,13 +236,14 @@ function performSingleRequest({ url, hostname, addresses, timeoutMs, maxBytes, r
       if (contentLength !== undefined && Number(contentLength) > maxBytes) {
         res.destroy();
         req.destroy();
-        finish(
+        finish(withUpstreamStatus(
           new FetchError(
             "RESPONSE_TOO_LARGE",
             "The webpage exceeded the maximum allowed response size.",
             413
-          )
-        );
+          ),
+          statusCode
+        ));
         return;
       }
 
@@ -243,7 +253,7 @@ function performSingleRequest({ url, hostname, addresses, timeoutMs, maxBytes, r
       } catch (err) {
         res.destroy();
         req.destroy();
-        finish(err);
+        finish(withUpstreamStatus(err, statusCode));
         return;
       }
 
@@ -255,13 +265,14 @@ function performSingleRequest({ url, hostname, addresses, timeoutMs, maxBytes, r
         if (decompressor && !decompressor.destroyed) decompressor.destroy();
         if (!res.destroyed) res.destroy();
         if (!req.destroyed) req.destroy();
-        finish(
+        finish(withUpstreamStatus(
           new FetchError(
             "RESPONSE_TOO_LARGE",
             "The webpage exceeded the maximum allowed response size.",
             413
-          )
-        );
+          ),
+          statusCode
+        ));
       };
 
       res.on("data", (chunk) => {
@@ -273,7 +284,10 @@ function performSingleRequest({ url, hostname, addresses, timeoutMs, maxBytes, r
 
       res.on("error", () => {
         if (decompressor && !decompressor.destroyed) decompressor.destroy();
-        finish(new FetchError("NETWORK_ERROR", "Failed while reading the webpage response.", 502));
+        finish(withUpstreamStatus(
+          new FetchError("NETWORK_ERROR", "Failed while reading the webpage response.", 502),
+          statusCode
+        ));
       });
 
       const outputStream = decompressor ? res.pipe(decompressor) : res;
@@ -303,7 +317,10 @@ function performSingleRequest({ url, hostname, addresses, timeoutMs, maxBytes, r
       outputStream.on("error", () => {
         if (!res.destroyed) res.destroy();
         if (!req.destroyed) req.destroy();
-        finish(new FetchError("NETWORK_ERROR", "Failed while decoding the webpage response.", 502));
+        finish(withUpstreamStatus(
+          new FetchError("NETWORK_ERROR", "Failed while decoding the webpage response.", 502),
+          statusCode
+        ));
       });
     });
 
@@ -324,6 +341,37 @@ function performSingleRequest({ url, hostname, addresses, timeoutMs, maxBytes, r
  * DNS pinning, redirect validation, streaming byte limits, and timeout enforcement.
  */
 export async function fetchPage(inputUrl, configOverrides = {}, deps = {}) {
+  const startedAt = performance.now();
+  try {
+    const result = await fetchPageInternal(inputUrl, configOverrides, deps);
+    emitDiagnostic("fetch.result", {
+      requestId: deps.diagnostics?.requestId,
+      provider: "webpage",
+      resultCount: 1,
+      httpStatusCategory: `${Math.floor(result.statusCode / 100)}xx`,
+      errorCategory: "none",
+      elapsedMs: Math.round(performance.now() - startedAt)
+    });
+    return result;
+  } catch (error) {
+    emitDiagnostic("fetch.result", {
+      requestId: deps.diagnostics?.requestId,
+      provider: "webpage",
+      resultCount: 0,
+      httpStatusCategory: Number.isInteger(error?.upstreamStatus)
+        ? `${Math.floor(error.upstreamStatus / 100)}xx`
+        : "unknown",
+      errorCategory: error?.code === "UPSTREAM_HTTP_ERROR" &&
+        Number.isInteger(error.upstreamStatus)
+        ? `upstream_http_${error.upstreamStatus}`
+        : (typeof error?.code === "string" ? error.code.toLowerCase() : "fetch_error"),
+      elapsedMs: Math.round(performance.now() - startedAt)
+    });
+    throw error;
+  }
+}
+
+async function fetchPageInternal(inputUrl, configOverrides = {}, deps = {}) {
   const config = getFetchConfig(configOverrides);
   const deadline = Date.now() + config.timeoutMs;
   let currentUrl = inputUrl;
@@ -364,11 +412,13 @@ export async function fetchPage(inputUrl, configOverrides = {}, deps = {}) {
         attempt < MAX_TRANSIENT_RETRIES &&
         Date.now() + outcome.retryAfterMs < deadline;
       if (!canRetry) {
-        throw new FetchError(
+        const error = new FetchError(
           "UPSTREAM_HTTP_ERROR",
           `The webpage server returned HTTP ${outcome.statusCode}.`,
           502
         );
+        error.upstreamStatus = outcome.statusCode;
+        throw error;
       }
       await new Promise((resolve) => setTimeout(resolve, outcome.retryAfterMs));
     }

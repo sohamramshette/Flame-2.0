@@ -35,8 +35,15 @@ FETCH_MAX_REDIRECTS=3
 # Supported value: tavily
 # When unset, general discovery is unconfigured and returns {"results": []}.
 SEARCH_PROVIDER=
+TAVILY_API_KEY=
+# Legacy fallback; TAVILY_API_KEY takes precedence when both are set.
 SEARCH_API_KEY=
+
+# Optional, credential-safe JSON logs for search and fetch diagnostics
+SMARTSLICE_DIAGNOSTICS=false
 ```
+
+Set `SMARTSLICE_DIAGNOSTICS=true` to emit structured diagnostics containing request IDs, query lengths, provider/result metadata, status/error categories, elapsed time, and source rejection counts. Queries, URLs, credentials, and response bodies are not logged.
 
 ## Development Commands
 
@@ -83,8 +90,8 @@ Vite proxies `/api/*` requests from `http://localhost:5173` to `http://127.0.0.1
 
 ## Phase 7 Source Discovery & `/find`
 
-- **Discovery Priority:** (1) Benchmark-supplied `source.search_url` (fetched via SSRF-safe `fetchPage` with no fallback to other sites on failure), (2) direct public HTTP(S) URLs embedded in `query`, (3) optional configured search provider (`SEARCH_PROVIDER=tavily` + `SEARCH_API_KEY` env vars).
-- **Unconfigured Provider Behavior:** When `SEARCH_PROVIDER` / `SEARCH_API_KEY` are unset, `getSearchProviderStatus()` reports `{ configured: false, provider: null, reason: "unconfigured" }` (also supports `"missing_provider"`, `"unsupported_provider"`, `"missing_api_key"`, and `"ready"`). `POST /find` never fabricates results and returns HTTP `200` with `{"results": []}` while preserving `agent-search/1` contract compliance. Benchmark `source.search_url` and direct URL queries continue to work without any search API key.
+- **Discovery Priority:** (1) Benchmark-supplied `source.search_url` (fetched via SSRF-safe `fetchPage` with no fallback to other sites on failure), (2) direct public HTTP(S) URLs embedded in `query`, (3) optional configured search provider (`SEARCH_PROVIDER=tavily` + `TAVILY_API_KEY`; legacy `SEARCH_API_KEY` remains a fallback).
+- **Unconfigured Provider Behavior:** When `SEARCH_PROVIDER` / both API-key variables are unset, `getSearchProviderStatus()` reports `{ configured: false, provider: null, reason: "unconfigured" }` (also supports `"missing_provider"`, `"unsupported_provider"`, `"missing_api_key"`, and `"ready"`). `POST /find` never fabricates results and returns HTTP `200` with `{"results": []}` while preserving `agent-search/1` contract compliance. Benchmark `source.search_url` and direct URL queries continue to work without any search API key.
 - **Source Ranking (`backend/src/utils/rankSources.js`):** Deduplicates by normalized URL, ranks using source-level BM25 (`title: 4`, `snippet: 3`, `urlPath: 1.5`) + query-term overlap, role-aware signals (`engineering`, `finance`, `security`, `legal`, with general fallback for arbitrary roles), freshness (`max_age_days` boosts recent dated results, penalizes stale dated results, and retains undated sources neutrally), conservative `trust` (`0.1`–`0.95`), and deterministic `why` (`<= 300` chars).
 - **Official Local Benchmark Smoke Check:** Download the official starter from `https://hack.produck.dev/flame/run-benchmark.sh` (requires Bash and Node.js 22+; not committed in this repository) and run in local `MODE=check` only (do **not** submit practice/final runs during local verification):
   ```bash

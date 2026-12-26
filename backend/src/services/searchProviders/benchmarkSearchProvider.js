@@ -165,7 +165,11 @@ export async function searchBenchmarkSource(searchUrl, query, deps = {}) {
 
   await validateFn(searchUrl, deps.resolveHost);
   const targetUrl = buildSearchTargetUrl(searchUrl, query);
-  const fetched = await fetchFn(targetUrl, deps.fetchConfig, deps.fetchDeps);
+  const fetchDeps = {
+    ...(deps.fetchDeps || {}),
+    diagnostics: deps.diagnostics ?? deps.fetchDeps?.diagnostics
+  };
+  const fetched = await fetchFn(targetUrl, deps.fetchConfig, fetchDeps);
 
   return extractSearchCandidates(fetched.html, fetched.finalUrl, {
     isBenchmarkSource: true
