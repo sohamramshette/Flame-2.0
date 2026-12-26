@@ -154,21 +154,44 @@ export async function discoverSources(request, deps = {}) {
       elapsedMs: Math.round(performance.now() - startedAt),
       sourceRejectionReasons
     });
+    if (typeof deps.diagnostics?.onTrace === "function") {
+      deps.diagnostics.onTrace({
+        provider,
+        candidateCount: candidates.length,
+        selectedUrls: results.map((r) => r.url),
+        rankingPositions: results.map((r, index) => ({ url: r.url, position: index + 1 })),
+        rejectionReasons: sourceRejectionReasons,
+        errorCategory: providerOutcome?.errorCategory && providerOutcome.errorCategory !== "none"
+          ? providerOutcome.errorCategory
+          : null
+      });
+    }
     return results;
   } catch (error) {
+    const errorCategory =
+      providerOutcome?.errorCategory ||
+      error?.diagnosticCategory ||
+      (typeof error?.code === "string" ? error.code.toLowerCase() : "discovery_error");
     emitDiagnostic("search.discovery", {
       requestId: requestDiagnostics.requestId,
       queryLength: query.length,
       provider,
       resultCount: 0,
       httpStatusCategory: providerOutcome?.httpStatusCategory || "unknown",
-      errorCategory:
-        providerOutcome?.errorCategory ||
-        error?.diagnosticCategory ||
-        (typeof error?.code === "string" ? error.code.toLowerCase() : "discovery_error"),
+      errorCategory,
       elapsedMs: Math.round(performance.now() - startedAt),
       sourceRejectionReasons: providerOutcome?.sourceRejectionReasons || {}
     });
+    if (typeof deps.diagnostics?.onTrace === "function") {
+      deps.diagnostics.onTrace({
+        provider,
+        candidateCount: candidates.length,
+        selectedUrls: [],
+        rankingPositions: [],
+        rejectionReasons: providerOutcome?.sourceRejectionReasons || {},
+        errorCategory
+      });
+    }
     throw error;
   }
 }

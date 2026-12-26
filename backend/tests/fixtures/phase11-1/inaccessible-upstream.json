@@ -1,0 +1,9 @@
+{
+  "url": "https://blocked-upstream.example.org/report",
+  "simulatedError": {
+    "code": "UPSTREAM_HTTP_ERROR",
+    "statusCode": 502,
+    "upstreamStatus": 403,
+    "message": "The webpage server returned HTTP 403."
+  }
+}

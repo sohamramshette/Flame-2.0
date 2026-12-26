@@ -1,0 +1,12 @@
+{
+  "phase": "11.2",
+  "executed": false,
+  "blocker": "Missing benchmark participant authorization (NAME, TEAM_NAME, EMAIL), Tavily API key (TAVILY_API_KEY / SEARCH_API_KEY), and local .env / run-benchmark.sh in this environment.",
+  "baselineCommit": "67035cd766cc3ce0174abc9fb912e224e32f9b78",
+  "traceCorrelationFindings": {
+    "taskIdExposedToEngine": false,
+    "concurrentCallDispatch": true,
+    "timestampCorrelationReliable": false,
+    "inspectOpenLinkage": "url + slice_id"
+  }
+}

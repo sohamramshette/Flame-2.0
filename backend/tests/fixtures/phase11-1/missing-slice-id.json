@@ -1,0 +1,8 @@
+{
+  "url": "https://example.org/spec",
+  "requestedSliceId": "slice-nonexistent-999999",
+  "expectedError": {
+    "statusCode": 404,
+    "code": "not_found"
+  }
+}
