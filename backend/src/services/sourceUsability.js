@@ -1,5 +1,7 @@
-import { fetchPage } from "./fetchPage.js";
+import { fetchPage, getFetchConfig } from "./fetchPage.js";
 import { normalizeCacheUrl } from "./pageCache.js";
+import { parsePage } from "./parser.js";
+import { extractContent } from "./extractContent.js";
 import { AppError } from "../utils/errors.js";
 
 export const USABILITY_STATES = {
@@ -16,17 +18,18 @@ export const USABILITY_STATES = {
 
 const DEFAULT_CACHE_TTL_MS = 60000;
 const DEFAULT_CACHE_MAX_ENTRIES = 200;
-const DEFAULT_MAX_CANDIDATES = 5;
+const DEFAULT_MAX_CANDIDATES = 8;
 const DEFAULT_CONCURRENCY = 3;
 const DEFAULT_TIMEOUT_MS = 1800;
-const PREFLIGHT_MAX_BYTES = 131072; // 128 KiB bounded probe
 
 export function classifyUsabilityError(error) {
   if (!error) return USABILITY_STATES.UNKNOWN;
   const code = String(error.code || "").toUpperCase();
   const status = error.upstreamStatus;
 
-  if (code === "UNSUPPORTED_CONTENT_TYPE") return USABILITY_STATES.UNSUPPORTED_CONTENT;
+  if (code === "UNSUPPORTED_CONTENT_TYPE" || code === "RESPONSE_TOO_LARGE" || code === "NO_READABLE_CONTENT" || code === "EMPTY_PAGE_CONTENT") {
+    return USABILITY_STATES.UNSUPPORTED_CONTENT;
+  }
   if (code === "DNS_RESOLUTION_FAILED") return USABILITY_STATES.DNS_FAILURE;
   if (code === "UPSTREAM_TIMEOUT") return USABILITY_STATES.TIMEOUT;
   if (status === 401 || status === 403) return USABILITY_STATES.UPSTREAM_FORBIDDEN;
@@ -116,11 +119,16 @@ export async function probeSingleSource(url, options = {}, deps = {}) {
       });
     } else {
       const fetchFn = deps.fetchPage || fetchPage;
-      await fetchFn(
+      const maxBytes = getFetchConfig().maxBytes;
+      const fetched = await fetchFn(
         url,
-        { timeoutMs, maxBytes: PREFLIGHT_MAX_BYTES, maxRedirects: 3 },
+        { timeoutMs, maxBytes, maxRedirects: 3 },
         { ...(deps.fetchDeps || {}), resolveHost: deps.resolveHost }
       );
+      if (typeof fetched?.html === "string") {
+        const parsed = parsePage(fetched.html, fetched.finalUrl || url);
+        extractContent(parsed);
+      }
     }
     return {
       state: USABILITY_STATES.ACCESSIBLE_HTML,

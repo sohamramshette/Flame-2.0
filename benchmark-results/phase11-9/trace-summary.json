@@ -1,0 +1,83 @@
+﻿{
+  "totalRequests": 563,
+  "requestsByEndpoint": {
+    "/find": 86,
+    "/inspect": 250,
+    "/open": 227
+  },
+  "errorCountsByCategory": {
+    "upstream_http_error": 16,
+    "response_too_large": 1,
+    "unsupported_content_type": 9,
+    "network_error": 2,
+    "upstream_timeout": 1
+  },
+  "sourceRejectionCounts": {
+    "upstream_forbidden": 93,
+    "unsupported_content": 53,
+    "timeout": 113,
+    "network_failure": 12,
+    "upstream_not_found": 9,
+    "rate_limited": 6,
+    "credentialed_url": 3,
+    "dns_failure": 9
+  },
+  "cacheHitRate": 0.095,
+  "cacheHits": 21,
+  "cacheMisses": 200,
+  "averageLatencyMs": {
+    "overall": 1019.9,
+    "/find": 4092.21,
+    "/inspect": 887.64,
+    "/open": 1.6
+  },
+  "emptyFindResponses": 0,
+  "emptyInspectOutlines": 0,
+  "missingSliceIds": 0,
+  "truncatedOpenResponses": 0,
+  "warningFrequency": {
+    "other": 112
+  },
+  "topFailingDomains": [
+    {
+      "domain": "www.sec.gov",
+      "count": 7
+    },
+    {
+      "domain": "www.ibm.com",
+      "count": 4
+    },
+    {
+      "domain": "annual-statements.com",
+      "count": 1
+    },
+    {
+      "domain": "baike.baidu.com",
+      "count": 1
+    },
+    {
+      "domain": "dl.acm.org",
+      "count": 1
+    },
+    {
+      "domain": "fortune.com",
+      "count": 1
+    },
+    {
+      "domain": "knightcolumbia.org",
+      "count": 1
+    },
+    {
+      "domain": "lawreview.vermontlaw.edu",
+      "count": 1
+    },
+    {
+      "domain": "releaserun.com",
+      "count": 1
+    },
+    {
+      "domain": "southerncalifornialawreview.com",
+      "count": 1
+    }
+  ]
+}

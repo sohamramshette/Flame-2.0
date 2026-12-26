@@ -216,3 +216,36 @@ test("enforces bounded preflight concurrency and preserves SSRF redirect/DNS pro
   const blocked = await probeSingleSource("http://127.0.0.1/secret");
   assert.equal(blocked.errorCategory, "blocked_destination");
 });
+
+test("preflight aligns 4 MiB limit, rejects JS-only shells, and probes up to 8 candidates", async () => {
+  const jsShell = await probeSingleSource(
+    "https://spa.example.org/app",
+    {},
+    {
+      fetchPage: async (u) => ({
+        statusCode: 200,
+        contentType: "text/html",
+        html: '<!doctype html><html><body><div id="root"></div><script>boot();</script></body></html>',
+        finalUrl: u
+      })
+    }
+  );
+  assert.equal(jsShell.state, USABILITY_STATES.UNSUPPORTED_CONTENT);
+
+  const largeValid = await probeSingleSource(
+    "https://rfc.example.org/rfc9110",
+    {},
+    {
+      fetchPage: async (u, cfg) => {
+        assert.equal(cfg.maxBytes, 4194304);
+        return {
+          statusCode: 200,
+          contentType: "text/html",
+          html: "<h1>RFC 9110</h1><p>HTTP Semantics.</p>",
+          finalUrl: u
+        };
+      }
+    }
+  );
+  assert.equal(largeValid.state, USABILITY_STATES.ACCESSIBLE_HTML);
+});
