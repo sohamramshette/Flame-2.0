@@ -15,12 +15,26 @@ const USABILITY_ADJUSTMENTS = {
   [USABILITY_STATES.UNSUPPORTED_CONTENT]: -5.0
 };
 
-function getUsabilityAdjustment(usabilityByUrl, normalizedUrl) {
-  if (!usabilityByUrl) return 0;
+const KNOWN_UNUSABLE_STATES = new Set([
+  USABILITY_STATES.UNSUPPORTED_CONTENT,
+  USABILITY_STATES.UPSTREAM_FORBIDDEN,
+  USABILITY_STATES.UPSTREAM_NOT_FOUND,
+  USABILITY_STATES.DNS_FAILURE,
+  USABILITY_STATES.RATE_LIMITED,
+  USABILITY_STATES.TIMEOUT,
+  USABILITY_STATES.NETWORK_FAILURE
+]);
+
+function getUsabilityState(usabilityByUrl, normalizedUrl) {
+  if (!usabilityByUrl) return USABILITY_STATES.UNKNOWN;
   const entry = usabilityByUrl instanceof Map
     ? usabilityByUrl.get(normalizedUrl)
     : usabilityByUrl[normalizedUrl];
-  const state = entry?.state || USABILITY_STATES.UNKNOWN;
+  return entry?.state || USABILITY_STATES.UNKNOWN;
+}
+
+function getUsabilityAdjustment(usabilityByUrl, normalizedUrl) {
+  const state = getUsabilityState(usabilityByUrl, normalizedUrl);
   return USABILITY_ADJUSTMENTS[state] ?? 0;
 }
 
@@ -66,8 +80,11 @@ function addFieldTokens(freqMap, text, weight) {
 }
 
 const PRIMARY_HOST_RE =
-  /\.(gov|edu|int)$|\.ac\.[a-z]{2,}$|(?:^|\.)(?:sec\.gov|ietf\.org|rfc-editor\.org|w3\.org|iana\.org|courtlistener\.com|supremecourt\.gov)$/i;
-const PRIMARY_PATH_RE = /\/(?:docs|documentation|api|spec|reference|edgar|archives|recall|advisories?|security|rfc)\b/i;
+  /\.(gov|edu|int)$|\.ac\.[a-z]{2,}$|(?:^|\.)(?:sec\.gov|ietf\.org|rfc-editor\.org|w3\.org|iana\.org|courtlistener\.com|supremecourt\.gov|peps\.python\.org|docs\.python\.org|aclanthology\.org|nasa\.gov|nobelprize\.org|developer\.mozilla\.org|developers\.cloudflare\.com|wikipedia\.org)$/i;
+const PRIMARY_PATH_RE = /\/(?:docs|documentation|api|spec|reference|edgar|archives|recall|advisories?|security|rfc|financials?|investors?|annual-report)\b/i;
+const IR_SUBDOMAIN_RE = /^(?:ir|investors?|investor)\./i;
+const SOCIAL_VIDEO_HOST_RE =
+  /(?:^|\.)(?:youtube\.com|youtu\.be|facebook\.com|fb\.com|instagram\.com|threads\.com|threads\.net|tiktok\.com|twitter\.com|x\.com|reddit\.com|quora\.com|pinterest\.com|linkedin\.com)$/i;
 const UNTRUSTED_PATH_RE = /\/(?:reviews?|comments?|forum|forums|discuss|community|threads?)\b/i;
 const MEASUREMENT_TERMS = [
   "benchmark",
@@ -107,15 +124,21 @@ function computeTrustScore(candidate, matchedCount) {
   return Math.min(0.95, Math.max(0.1, Number(trust.toFixed(2))));
 }
 
-function computeAuthorityBonus(candidate, docFreq) {
+function computeAuthorityBonus(candidate, docFreq, queryText = "") {
   let bonus = 0;
   try {
     const parsed = new URL(candidate.url);
     const host = parsed.hostname.toLowerCase();
     const path = parsed.pathname.toLowerCase();
-    if (PRIMARY_HOST_RE.test(host)) bonus += 0.5;
-    if (PRIMARY_PATH_RE.test(path)) bonus += 0.25;
-    if (UNTRUSTED_PATH_RE.test(path)) bonus -= 0.35;
+    if (PRIMARY_HOST_RE.test(host) || IR_SUBDOMAIN_RE.test(host)) bonus += 1.25;
+    if (PRIMARY_PATH_RE.test(path)) bonus += 0.4;
+    if (SOCIAL_VIDEO_HOST_RE.test(host)) {
+      const qLower = String(queryText).toLowerCase();
+      const explicitlyRequested = /\b(?:youtube|reddit|twitter|threads|instagram|facebook|tiktok|quora|linkedin|video)\b/.test(qLower);
+      if (!explicitlyRequested) bonus -= 4.5;
+    } else if (UNTRUSTED_PATH_RE.test(path)) {
+      bonus -= 0.5;
+    }
   } catch {
     // No URL bonus
   }
@@ -250,8 +273,14 @@ export function rankSources(candidates, options = {}) {
       }
     }
 
-    const authorityBonus = matchedTerms.length > 0 ? computeAuthorityBonus(candidate, doc.freq) : 0;
-    const usabilityBonus = getUsabilityAdjustment(options.usabilityByUrl, candidate.url);
+    const authorityBonus = matchedTerms.length > 0 ? computeAuthorityBonus(candidate, doc.freq, options.query) : 0;
+    const usabilityState = getUsabilityState(options.usabilityByUrl, candidate.url);
+    const usabilityBonus = USABILITY_ADJUSTMENTS[usabilityState] ?? 0;
+    const usabilityTier = usabilityState === USABILITY_STATES.ACCESSIBLE_HTML
+      ? 2
+      : KNOWN_UNUSABLE_STATES.has(usabilityState)
+        ? 0
+        : 1;
     const totalScore = bm25 + overlapBonus + roleBonus + freshnessBonus + authorityBonus + usabilityBonus;
     const trust = computeTrustScore(candidate, matchedTerms.length);
     const why = buildWhyExplanation(candidate, matchedTerms, roleCategory, freshnessStatus);
@@ -265,12 +294,16 @@ export function rankSources(candidates, options = {}) {
         why
       },
       score: totalScore,
+      usabilityTier,
       matchedTerms,
       sourcePosition: candidate.sourcePosition
     };
   });
 
   scored.sort((a, bItem) => {
+    if (bItem.usabilityTier !== a.usabilityTier) {
+      return bItem.usabilityTier - a.usabilityTier;
+    }
     if (bItem.score !== a.score) {
       return bItem.score - a.score;
     }

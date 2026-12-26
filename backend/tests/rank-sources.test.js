@@ -92,3 +92,41 @@ test("rankSources respects freshness max_age_days with injected clock and never 
   assert.equal(ranked[1].result.date, null);
   assert.equal(ranked[2].result.url, "https://example.com/old");
 });
+
+test("rankSources tiers accessible HTML above unusable PDFs/403s and demotes social/video noise", () => {
+  const candidates = [
+    {
+      url: "https://www.youtube.com/watch?v=rfc9110",
+      title: "RFC 9110 HTTP Semantics 203 Non-Authoritative Information",
+      snippet: "RFC 9110 HTTP Semantics 203 Non-Authoritative Information explained.",
+      sourcePosition: 0
+    },
+    {
+      url: "https://investors.example.com/report.pdf",
+      title: "RFC 9110 HTTP Semantics 203 PDF",
+      snippet: "RFC 9110 HTTP Semantics 203 Non-Authoritative Information.",
+      sourcePosition: 1
+    },
+    {
+      url: "https://www.rfc-editor.org/rfc/rfc9110.html",
+      title: "RFC 9110: HTTP Semantics",
+      snippet: "Section 15.3.4 203 Non-Authoritative Information.",
+      sourcePosition: 2
+    }
+  ];
+
+  const usabilityByUrl = new Map([
+    ["https://www.youtube.com/watch?v=rfc9110", { state: "accessible_html" }],
+    ["https://investors.example.com/report.pdf", { state: "unsupported_content" }],
+    ["https://www.rfc-editor.org/rfc/rfc9110.html", { state: "accessible_html" }]
+  ]);
+
+  const ranked = rankSources(candidates, {
+    query: "RFC 9110 HTTP Semantics 203 Non-Authoritative Information",
+    usabilityByUrl
+  });
+
+  assert.equal(ranked[0].result.url, "https://www.rfc-editor.org/rfc/rfc9110.html");
+  assert.equal(ranked[1].result.url, "https://www.youtube.com/watch?v=rfc9110");
+  assert.equal(ranked[2].result.url, "https://investors.example.com/report.pdf");
+});
