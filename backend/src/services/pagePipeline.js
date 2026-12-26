@@ -1,6 +1,7 @@
 import { fetchPage } from "./fetchPage.js";
 import { parsePage } from "./parser.js";
 import { extractContent } from "./extractContent.js";
+import { extractPdfContent } from "./extractPdf.js";
 import { segmentContent } from "./segmenter.js";
 import { defaultPageCache } from "./pageCache.js";
 import { AppError } from "../utils/errors.js";
@@ -26,12 +27,18 @@ export async function processPage(url, options = {}, deps = {}) {
       diagnostics: options.diagnostics ?? options.fetchDeps?.diagnostics
     };
     const fetchStartedAt = performance.now();
-    const fetched = await fetchFn(url, options.fetchConfig, fetchDeps);
+    const allowPdf = process.env.SMARTSLICE_ENABLE_PDF === "true";
+    const fetched = await fetchFn(url, { ...(options.fetchConfig || {}), allowPdf }, fetchDeps);
     fetchDurationMs = Math.round(performance.now() - fetchStartedAt);
     fetchStatus = fetched.statusCode ?? null;
 
-    const parsed = parsePage(fetched.html, fetched.finalUrl);
-    const extracted = extractContent(parsed);
+    let extracted;
+    if (fetched.contentType === "application/pdf" || Buffer.isBuffer(fetched.pdfBuffer)) {
+      extracted = await extractPdfContent(fetched.pdfBuffer, fetched.finalUrl || url, options.pdfOptions);
+    } else {
+      const parsed = parsePage(fetched.html, fetched.finalUrl);
+      extracted = extractContent(parsed);
+    }
     blockCount = Array.isArray(extracted.blocks) ? extracted.blocks.length : 0;
     const slices = segmentContent(extracted, options.segmentOptions);
 

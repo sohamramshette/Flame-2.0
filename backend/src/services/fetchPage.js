@@ -8,6 +8,7 @@ import { emitDiagnostic } from "../utils/diagnostics.js";
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 const TRANSIENT_HTTP_STATUSES = new Set([429, 503]);
 const HTML_CONTENT_TYPE_RE = /^(text\/html|application\/xhtml\+xml)(?:\s*;|$)/i;
+const PDF_CONTENT_TYPE_RE = /^(application\/pdf)(?:\s*;|$)/i;
 const DEFAULT_USER_AGENT =
   process.env.FETCH_USER_AGENT ||
   "SmartSlice/1.0 (+https://github.com/sohamramshette/Flame-2.0; research-extraction-agent)";
@@ -88,10 +89,15 @@ export function createPinnedLookup(addresses) {
   };
 }
 
-function extractBaseContentType(headerValue) {
+function extractBaseContentType(headerValue, allowPdf = false) {
   const raw = String(headerValue || "").trim();
-  const match = raw.match(HTML_CONTENT_TYPE_RE);
-  return match ? match[1].toLowerCase() : null;
+  const htmlMatch = raw.match(HTML_CONTENT_TYPE_RE);
+  if (htmlMatch) return htmlMatch[1].toLowerCase();
+  if (allowPdf) {
+    const pdfMatch = raw.match(PDF_CONTENT_TYPE_RE);
+    if (pdfMatch) return pdfMatch[1].toLowerCase();
+  }
+  return null;
 }
 
 function withUpstreamStatus(error, statusCode) {
@@ -128,7 +134,7 @@ function createDecompressor(encoding) {
   throw new FetchError("UNSUPPORTED_CONTENT_TYPE", "Unsupported response encoding.", 415);
 }
 
-function performSingleRequest({ url, hostname, addresses, timeoutMs, maxBytes, requestImpl }) {
+function performSingleRequest({ url, hostname, addresses, timeoutMs, maxBytes, requestImpl, allowPdf = false }) {
   return new Promise((resolve, reject) => {
     const lookup = createPinnedLookup(addresses);
     const transport = requestImpl || (url.protocol === "https:" ? https.request : http.request);
@@ -218,7 +224,7 @@ function performSingleRequest({ url, hostname, addresses, timeoutMs, maxBytes, r
       }
 
       const rawContentType = String(res.headers["content-type"] || "");
-      const baseContentType = extractBaseContentType(rawContentType);
+      const baseContentType = extractBaseContentType(rawContentType, Boolean(allowPdf));
       if (!baseContentType) {
         res.resume();
         finish(withUpstreamStatus(
@@ -305,6 +311,15 @@ function performSingleRequest({ url, hostname, addresses, timeoutMs, maxBytes, r
       outputStream.on("end", () => {
         if (settled) return;
         const body = Buffer.concat(chunks);
+        if (baseContentType === "application/pdf") {
+          finish(null, {
+            isRedirect: false,
+            statusCode,
+            contentType: baseContentType,
+            pdfBuffer: body
+          });
+          return;
+        }
         const html = decodeHtml(body, rawContentType);
         finish(null, {
           isRedirect: false,
@@ -401,7 +416,8 @@ async function fetchPageInternal(inputUrl, configOverrides = {}, deps = {}) {
         addresses,
         timeoutMs: timeLeftForRequest,
         maxBytes: config.maxBytes,
-        requestImpl: deps.requestImpl
+        requestImpl: deps.requestImpl,
+        allowPdf: Boolean(configOverrides.allowPdf)
       });
 
       if (!outcome.isTransientError) {
@@ -444,6 +460,7 @@ async function fetchPageInternal(inputUrl, configOverrides = {}, deps = {}) {
       statusCode: outcome.statusCode,
       contentType: outcome.contentType,
       html: outcome.html,
+      ...(outcome.pdfBuffer ? { pdfBuffer: outcome.pdfBuffer } : {}),
       fetchedAt: new Date().toISOString()
     };
   }

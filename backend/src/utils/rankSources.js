@@ -80,11 +80,13 @@ function addFieldTokens(freqMap, text, weight) {
 }
 
 const PRIMARY_HOST_RE =
-  /\.(gov|edu|int)$|\.ac\.[a-z]{2,}$|(?:^|\.)(?:sec\.gov|ietf\.org|rfc-editor\.org|w3\.org|iana\.org|courtlistener\.com|supremecourt\.gov|peps\.python\.org|docs\.python\.org|aclanthology\.org|nasa\.gov|nobelprize\.org|developer\.mozilla\.org|developers\.cloudflare\.com|wikipedia\.org)$/i;
-const PRIMARY_PATH_RE = /\/(?:docs|documentation|api|spec|reference|edgar|archives|recall|advisories?|security|rfc|financials?|investors?|annual-report)\b/i;
+  /\.(gov|edu|int)$|\.ac\.[a-z]{2,}$|(?:^|\.)(?:sec\.gov|ietf\.org|rfc-editor\.org|w3\.org|iana\.org|courtlistener\.com|supremecourt\.gov|peps\.python\.org|docs\.python\.org|aclanthology\.org|nasa\.gov|nobelprize\.org|developer\.mozilla\.org|developers\.cloudflare\.com|wikipedia\.org|go\.dev|golang\.org|ruby-lang\.org|sqlite\.org|britannica\.com|thecanadianencyclopedia\.ca|olympics\.com|docs\.aws\.amazon\.com|aws\.amazon\.com|cloud\.google\.com|learn\.microsoft\.com|nodejs\.org|rust-lang\.org|ecma-international\.org|unicode\.org|arxiv\.org|pypi\.org|npmjs\.com)$/i;
+const PRIMARY_PATH_RE = /\/(?:docs|documentation|api|spec|reference|edgar|archives|recall|advisories?|security|rfc|financials?|investors?|annual-report|releaselog|releases)\b/i;
 const IR_SUBDOMAIN_RE = /^(?:ir|investors?|investor)\./i;
 const SOCIAL_VIDEO_HOST_RE =
   /(?:^|\.)(?:youtube\.com|youtu\.be|facebook\.com|fb\.com|instagram\.com|threads\.com|threads\.net|tiktok\.com|twitter\.com|x\.com|reddit\.com|quora\.com|pinterest\.com|linkedin\.com)$/i;
+const LOW_VALUE_AGGREGATOR_RE =
+  /(?:^|\.)(?:unanswered\.io|devnewsletter\.com|versio\.io|noizz\.io|rfp\.wiki|historysnob\.com|humansofhistory\.com|takemeback\.to|worldofhistorycheatsheet\.com|whereig\.com|quadrodemedalhas\.com|thestatuscode\.com|networkutility\.org|kids\.kiddle\.co|vedantu\.com|chegg\.com|coursehero\.com|sporcle\.com|peerspot\.com|capterra\.com|g2\.com|gartner\.com|producthunt\.com)$/i;
 const UNTRUSTED_PATH_RE = /\/(?:reviews?|comments?|forum|forums|discuss|community|threads?)\b/i;
 const MEASUREMENT_TERMS = [
   "benchmark",
@@ -136,6 +138,8 @@ function computeAuthorityBonus(candidate, docFreq, queryText = "") {
       const qLower = String(queryText).toLowerCase();
       const explicitlyRequested = /\b(?:youtube|reddit|twitter|threads|instagram|facebook|tiktok|quora|linkedin|video)\b/.test(qLower);
       if (!explicitlyRequested) bonus -= 4.5;
+    } else if (LOW_VALUE_AGGREGATOR_RE.test(host)) {
+      bonus -= 2.5;
     } else if (UNTRUSTED_PATH_RE.test(path)) {
       bonus -= 0.5;
     }

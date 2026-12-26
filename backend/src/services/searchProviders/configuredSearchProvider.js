@@ -55,7 +55,9 @@ export async function searchConfiguredProvider(query, deps = {}) {
     const postFn = deps.postJson || postTavilySearch;
     let response;
     try {
-      response = await postFn({ api_key: apiKey, query, max_results: 10 });
+      const searchDepth = (deps.searchDepth ?? process.env.TAVILY_SEARCH_DEPTH ?? "advanced").trim() || "advanced";
+      const maxResults = Number(deps.maxResults ?? process.env.TAVILY_MAX_RESULTS ?? 10) || 10;
+      response = await postFn({ api_key: apiKey, query, search_depth: searchDepth, max_results: maxResults });
     } catch (error) {
       const errorCategory = classifyTransportError(error);
       emitProviderDiagnostic(deps, {

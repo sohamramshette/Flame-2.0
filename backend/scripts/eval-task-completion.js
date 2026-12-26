@@ -1,6 +1,7 @@
 import { discoverSources } from "../src/services/discoveryService.js";
 import { processPage } from "../src/services/pagePipeline.js";
 import { rankSlices } from "../src/services/ranker.js";
+import { expandRankedSlices } from "../src/services/sliceExpander.js";
 import { countTokens } from "../src/services/tokenizer.js";
 import { clearPageCache } from "../src/services/pageCache.js";
 import { defaultUsabilityCache } from "../src/services/sourceUsability.js";
@@ -100,7 +101,13 @@ export async function evaluateCorpus(corpus, options = {}) {
       try {
         const processed = await processPage(url, {}, { fetchPage: deps.fetchPage });
         inspectedOk += 1;
-        const ranked = rankSlicesFn(task.query, processed.slices, { pageTitle: processed.title });
+        const rankedRaw = rankSlicesFn(task.query, processed.slices, { pageTitle: processed.title });
+        const ranked = options.disableExpansion
+          ? rankedRaw
+          : expandRankedSlices(task.query, rankedRaw, processed.slices, {
+              sourceUrl: processed.finalUrl || url,
+              pageTitle: processed.title
+            });
         if (ranked.some((r) => r.score > 0)) relevantSlicesRetrieved += 1;
         const topSlice = ranked[0]?.slice;
         if (topSlice) {
