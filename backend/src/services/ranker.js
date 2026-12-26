@@ -1,42 +1,95 @@
-const stopWords = new Set([
-  "a", "an", "and", "are", "as", "at", "be", "by", "for", "from", "how", "in",
-  "is", "it", "of", "on", "or", "that", "the", "this", "to", "was", "what",
-  "when", "where", "which", "who", "why", "with"
-]);
+import { buildSearchDocument, tokenizeText } from "../utils/buildSearchDocument.js";
 
-export function tokenize(text) {
-  return (text.toLowerCase().match(/[\p{L}\p{N}]+/gu) || [])
-    .filter((term) => !stopWords.has(term));
-}
+const DEFAULT_BM25_OPTIONS = {
+  k1: 1.5,
+  b: 0.75
+};
 
-export function rankDocuments(query, documents) {
-  const queryTerms = [...new Set(tokenize(query))];
-  const tokenizedDocuments = documents.map((document) => tokenize(document));
-  const lengths = tokenizedDocuments.map((tokens) => tokens.length);
-  const averageLength = lengths.reduce((sum, length) => sum + length, 0) / (lengths.length || 1);
-  const k1 = 1.2;
-  const b = 0.75;
+/**
+ * Ranks an array of slices against a query using weighted BM25 without mutating inputs.
+ * Ties break deterministically by originalPosition ascending.
+ */
+export function rankSlices(query, slices, options = {}) {
+  if (!Array.isArray(slices) || slices.length === 0) {
+    return [];
+  }
 
-  return tokenizedDocuments.map((tokens, index) => {
-    const frequencies = new Map();
-    for (const token of tokens) frequencies.set(token, (frequencies.get(token) || 0) + 1);
-    const matchedTerms = queryTerms.filter((term) => frequencies.has(term));
+  const k1 = options.k1 ?? DEFAULT_BM25_OPTIONS.k1;
+  const b = options.b ?? DEFAULT_BM25_OPTIONS.b;
+  const queryTerms = Array.from(new Set(tokenizeText(typeof query === "string" ? query : "")));
+
+  if (queryTerms.length === 0) {
+    return slices.map((slice, originalPosition) => ({
+      slice,
+      score: 0,
+      matchedTerms: [],
+      originalPosition
+    }));
+  }
+
+  const searchDocs = slices.map((slice) => buildSearchDocument(slice, options));
+  const totalDocs = searchDocs.length;
+  const avgDocLength =
+    searchDocs.reduce((sum, doc) => sum + doc.length, 0) / (totalDocs || 1);
+
+  const docFrequencies = new Map();
+  for (const term of queryTerms) {
+    let df = 0;
+    for (const doc of searchDocs) {
+      if (doc.frequencies.has(term)) {
+        df += 1;
+      }
+    }
+    docFrequencies.set(term, df);
+  }
+
+  const scored = slices.map((slice, originalPosition) => {
+    const doc = searchDocs[originalPosition];
+    const matchedTerms = [];
     let score = 0;
 
     for (const term of queryTerms) {
-      const termFrequency = frequencies.get(term) || 0;
-      if (!termFrequency) continue;
-      const documentFrequency = tokenizedDocuments.reduce(
-        (count, document) => count + Number(document.includes(term)),
-        0
-      );
-      const inverseDocumentFrequency = Math.log(
-        1 + (documents.length - documentFrequency + 0.5) / (documentFrequency + 0.5)
-      );
-      const lengthFactor = termFrequency + k1 * (1 - b + b * lengths[index] / (averageLength || 1));
-      score += inverseDocumentFrequency * termFrequency * (k1 + 1) / lengthFactor;
+      const tf = doc.frequencies.get(term) || 0;
+      if (tf <= 0) continue;
+
+      matchedTerms.push(term);
+      const df = docFrequencies.get(term) || 0;
+      const idf = Math.log(1 + (totalDocs - df + 0.5) / (df + 0.5));
+      const norm = tf + k1 * (1 - b + b * (doc.length / (avgDocLength || 1)));
+      score += (idf * tf * (k1 + 1)) / norm;
     }
 
-    return { index, score, matchedTerms };
-  }).sort((left, right) => right.score - left.score);
+    return {
+      slice,
+      score,
+      matchedTerms,
+      originalPosition
+    };
+  });
+
+  scored.sort((left, right) => {
+    if (right.score !== left.score) {
+      return right.score - left.score;
+    }
+    return left.originalPosition - right.originalPosition;
+  });
+
+  return scored;
+}
+
+/**
+ * Legacy helper preserved for compatibility with prototype tests.
+ */
+export function rankDocuments(query, documents) {
+  const pseudoSlices = documents.map((text, idx) => ({
+    heading: "",
+    headingPath: [],
+    content: text,
+    position: idx + 1
+  }));
+  return rankSlices(query, pseudoSlices).map((entry) => ({
+    index: entry.originalPosition,
+    score: entry.score,
+    matchedTerms: entry.matchedTerms
+  }));
 }

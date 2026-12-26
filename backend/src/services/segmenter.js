@@ -1,121 +1,262 @@
-import * as cheerio from "cheerio";
+import crypto from "node:crypto";
+import { truncateUtf8Safe } from "../utils/truncateUtf8.js";
+import { normalizeCacheUrl } from "./pageCache.js";
 
-const blockTags = new Set(["p", "ul", "ol", "blockquote", "pre", "table"]);
-const headingPattern = /^h[1-6]$/;
-const maxWordsPerSlice = 650;
+const DEFAULT_OPTIONS = {
+  targetSliceChars: 4000,
+  maxSliceChars: 8000,
+  overlapChars: 200,
+  maxOpenBytes: 200000
+};
 
-function cleanText(text) {
-  return text.replace(/\s+/g, " ").trim();
+function createSliceId(sourceUrl, headingPath, position, content) {
+  const digest = crypto
+    .createHash("sha256")
+    .update(`${sourceUrl}|${headingPath.join(" > ")}|${position}|${content}`)
+    .digest("hex")
+    .slice(0, 12);
+  return `slice-${digest}`;
 }
 
-function renderTable(table, $) {
-  const rows = [];
-  table.find("tr").each((_, row) => {
-    const cells = [];
-    $(row).find("th, td").each((__, cell) => {
-      cells.push(cleanText($(cell).text()));
-    });
-    if (cells.some(Boolean)) rows.push(cells);
-  });
-  if (!rows.length) return "";
-
-  const headerIndex = rows.findIndex((row) => row.length > 0);
-  const headers = rows[headerIndex];
-  const bodyRows = rows.filter((_, index) => index !== headerIndex);
-  const separator = headers.map(() => "---");
-  return [headers, separator, ...bodyRows]
-    .map((row) => `| ${row.join(" | ")} |`)
-    .join("\n");
-}
-
-function collectBlocks(node, onHeading, onBlock, $) {
-  for (const child of node.children || []) {
-    if (child.type !== "tag") continue;
-    const tag = child.name.toLowerCase();
-    const element = $(child);
-    if (headingPattern.test(tag)) {
-      const text = cleanText(element.text());
-      if (text) onHeading(Number(tag[1]), text);
-      continue;
-    }
-    if (blockTags.has(tag)) {
-      const text = tag === "table" ? renderTable(element, $) : cleanText(element.text());
-      if (text) onBlock(text, tag === "table" ? "table" : "text");
-      continue;
-    }
-    collectBlocks(child, onHeading, onBlock, $);
+function formatBlockText(block) {
+  if (block.type === "code") {
+    const lang = block.language || "";
+    return `\`\`\`${lang}\n${block.text}\n\`\`\``;
   }
+  if (block.type === "quote") {
+    return `> ${block.text}`;
+  }
+  return block.text;
 }
 
-function splitSection(section, pageTitle, index) {
+function splitTableByRows(block, maxChars) {
+  const rows = Array.isArray(block.rows) ? block.rows : [];
+  if (rows.length <= 1) {
+    return [{ ...block, formatted: block.text }];
+  }
+
+  const headerLines = [];
+  if (block.caption) {
+    headerLines.push(`Table: ${block.caption}`);
+  }
+  if (Array.isArray(block.headers) && block.headers.length > 0) {
+    headerLines.push(`| ${block.headers.join(" | ")} |`);
+    headerLines.push(`| ${block.headers.map(() => "---").join(" | ")} |`);
+  }
+  const headerText = headerLines.join("\n");
+  const headerLen = headerText ? headerText.length + 1 : 0;
+
   const chunks = [];
-  let units = [];
-  let wordCount = 0;
-  for (const unit of section.units) {
-    const unitWords = unit.text.split(/\s+/).length;
-    if (units.length && wordCount + unitWords > maxWordsPerSlice) {
-      chunks.push(units);
-      units = [];
-      wordCount = 0;
-    }
-    units.push(unit);
-    wordCount += unitWords;
-  }
-  if (units.length) chunks.push(units);
+  let currentRows = [];
+  let currentLen = headerLen;
 
-  return chunks.map((chunk, chunkIndex) => {
-    const content = chunk.map(({ text }) => text).join("\n\n");
-    const context = [
-      ...section.parentHeadings,
-      ...(section.previousText ? [section.previousText.slice(0, 300)] : [])
-    ].join("\n");
+  for (const row of rows) {
+    const rowLine = `| ${row.map((c) => c ?? "").join(" | ")} |`;
+    if (currentRows.length > 0 && currentLen + rowLine.length + 1 > maxChars) {
+      const text = headerText
+        ? `${headerText}\n${currentRows.map((r) => `| ${r.map((c) => c ?? "").join(" | ")} |`).join("\n")}`
+        : currentRows.map((r) => `| ${r.map((c) => c ?? "").join(" | ")} |`).join("\n");
+      chunks.push({
+        ...block,
+        rows: currentRows,
+        text,
+        formatted: text
+      });
+      currentRows = [];
+      currentLen = headerLen;
+    }
+    currentRows.push(row);
+    currentLen += rowLine.length + 1;
+  }
+
+  if (currentRows.length > 0) {
+    const text = headerText
+      ? `${headerText}\n${currentRows.map((r) => `| ${r.map((c) => c ?? "").join(" | ")} |`).join("\n")}`
+      : currentRows.map((r) => `| ${r.map((c) => c ?? "").join(" | ")} |`).join("\n");
+    chunks.push({
+      ...block,
+      rows: currentRows,
+      text,
+      formatted: text
+    });
+  }
+
+  return chunks;
+}
+
+function splitBySentenceBoundary(text, maxChars) {
+  if (text.length <= maxChars) return [text];
+  const sentences = text.match(/[^.!?]+[.!?]+(?:\s+|$)|[^.!?]+$/g) || [text];
+  const parts = [];
+  let current = "";
+
+  for (const sentence of sentences) {
+    const trimmed = sentence.trim();
+    if (!trimmed) continue;
+    if (current && current.length + 1 + trimmed.length > maxChars) {
+      parts.push(current);
+      current = trimmed;
+    } else if (!current && trimmed.length > maxChars) {
+      const words = trimmed.split(/\s+/);
+      let line = "";
+      for (const word of words) {
+        if (line && line.length + 1 + word.length > maxChars) {
+          parts.push(line);
+          line = word;
+        } else {
+          line = line ? `${line} ${word}` : word;
+        }
+      }
+      if (line) current = line;
+    } else {
+      current = current ? `${current} ${trimmed}` : trimmed;
+    }
+  }
+  if (current) parts.push(current);
+  return parts;
+}
+
+function mergeLinks(blocks) {
+  const seen = new Set();
+  const links = [];
+  for (const block of blocks) {
+    for (const link of block.links || []) {
+      if (!link?.url || seen.has(link.url)) continue;
+      seen.add(link.url);
+      links.push(link);
+    }
+  }
+  return links;
+}
+
+function buildSectionChunks(section, options) {
+  const { targetSliceChars, maxSliceChars, overlapChars, maxOpenBytes } = options;
+  const units = [];
+
+  for (const block of section.blocks) {
+    const formatted = formatBlockText(block);
+    if (block.type === "table" && formatted.length > maxSliceChars) {
+      const tableParts = splitTableByRows(block, targetSliceChars);
+      units.push(...tableParts);
+    } else if (block.type === "paragraph" && formatted.length > maxSliceChars) {
+      const sentenceParts = splitBySentenceBoundary(formatted, targetSliceChars);
+      for (const part of sentenceParts) {
+        units.push({ ...block, formatted: part });
+      }
+    } else {
+      units.push({ ...block, formatted });
+    }
+  }
+
+  const chunks = [];
+  let currentUnits = [];
+  let currentChars = 0;
+
+  for (const unit of units) {
+    const unitLen = unit.formatted.length;
+    const wouldExceedTarget = currentUnits.length > 0 && currentChars + 2 + unitLen > targetSliceChars;
+    const wouldExceedMax = currentUnits.length > 0 && currentChars + 2 + unitLen > maxSliceChars;
+
+    if (wouldExceedMax || (wouldExceedTarget && currentChars >= targetSliceChars * 0.6)) {
+      chunks.push(currentUnits);
+      currentUnits = [];
+      currentChars = 0;
+    }
+    currentUnits.push(unit);
+    currentChars += (currentUnits.length > 1 ? 2 : 0) + unitLen;
+  }
+
+  if (currentUnits.length > 0) {
+    chunks.push(currentUnits);
+  }
+
+  return chunks.map((chunkUnits, chunkIdx) => {
+    let content = chunkUnits.map((u) => u.formatted).join("\n\n");
+    if (chunkIdx > 0 && overlapChars > 0) {
+      const prevText = chunks[chunkIdx - 1].map((u) => u.formatted).join("\n\n");
+      const tail = prevText.slice(-overlapChars).trim();
+      if (tail) {
+        content = `[...${tail}]\n\n${content}`;
+      }
+    }
+
+    const safe = truncateUtf8Safe(content, maxOpenBytes);
+    content = safe.text;
+    const truncated = safe.truncated;
+
+    const blockTypes = Array.from(new Set(chunkUnits.map((u) => u.type)));
+    const sliceType = blockTypes.length === 1 && blockTypes[0] === "table"
+      ? "table"
+      : blockTypes.includes("table")
+        ? "mixed"
+        : "section";
+
+    const preservedBlocks = chunkUnits.map(({ formatted, ...rest }) => rest);
+
     return {
-      slice_id: `slice_${String(index + chunkIndex).padStart(3, "0")}`,
-      heading: section.heading || pageTitle,
-      parent_headings: section.parentHeadings,
+      heading: section.heading,
+      headingPath: section.headingPath,
+      type: sliceType,
       content,
-      content_type: chunk.some(({ type }) => type === "table") ? "table" : "text",
-      context
+      blocks: preservedBlocks,
+      links: mergeLinks(chunkUnits),
+      blockTypes,
+      truncated
     };
   });
 }
 
-export function segmentContent(contentHtml, pageTitle) {
-  const $ = cheerio.load(contentHtml);
+/**
+ * Segments extracted content blocks into deterministic, heading-aware slices
+ * with URL-scoped deterministic slice IDs and preserved structured blocks.
+ */
+export function segmentContent(extractedPage, options = {}) {
+  const config = { ...DEFAULT_OPTIONS, ...options };
+  const blocks = Array.isArray(extractedPage?.blocks) ? extractedPage.blocks : [];
+  if (blocks.length === 0) {
+    return [];
+  }
+
+  const sourceUrl = normalizeCacheUrl(extractedPage.finalUrl || "");
+  const fallbackTitle = extractedPage.title || "Main Content";
   const sections = [];
   let headingStack = [];
-  let currentSection = { heading: pageTitle, parentHeadings: [], units: [], previousText: "" };
-
-  const finishSection = () => {
-    if (currentSection.units.length) sections.push(currentSection);
+  let currentSection = {
+    heading: fallbackTitle,
+    headingPath: [],
+    blocks: []
   };
 
-  collectBlocks(
-    $.root()[0],
-    (level, heading) => {
-      const previousText = currentSection.units.at(-1)?.text || "";
-      finishSection();
-      headingStack = headingStack.filter((entry) => entry.level < level);
-      const parentHeadings = headingStack.map((entry) => entry.text);
-      headingStack.push({ level, text: heading });
+  for (const block of blocks) {
+    if (block.type === "heading") {
+      if (currentSection.blocks.length > 0) {
+        sections.push(currentSection);
+      }
+      headingStack = headingStack.filter((entry) => entry.level < block.level);
+      headingStack.push({ level: block.level, text: block.text });
       currentSection = {
-        heading,
-        parentHeadings,
-        units: [],
-        previousText
+        heading: block.text,
+        headingPath: headingStack.map((entry) => entry.text),
+        blocks: []
       };
-    },
-    (text, type) => {
-      currentSection.units.push({ text, type });
-    },
-    $
-  );
-  finishSection();
+      continue;
+    }
 
-  let sliceIndex = 1;
-  return sections.flatMap((section) => {
-    const slices = splitSection(section, pageTitle, sliceIndex);
-    sliceIndex += slices.length;
-    return slices;
+    currentSection.blocks.push(block);
+  }
+
+  if (currentSection.blocks.length > 0) {
+    sections.push(currentSection);
+  }
+
+  const rawSlices = sections.flatMap((section) => buildSectionChunks(section, config));
+
+  return rawSlices.map((slice, index) => {
+    const position = index + 1;
+    return {
+      sliceId: createSliceId(sourceUrl, slice.headingPath, position, slice.content),
+      ...slice,
+      position
+    };
   });
 }

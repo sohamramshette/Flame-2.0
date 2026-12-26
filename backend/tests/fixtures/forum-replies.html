@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head><title>Forum: Node.js DNS Pinning</title></head>
+<body>
+  <main id="content">
+    <h1>How do I prevent DNS rebinding in Node.js?</h1>
+    <div class="post">
+      <h2>Original Post by alice</h2>
+      <p>Validating a URL before calling fetch is not enough if DNS TTL is zero.</p>
+    </div>
+    <div class="post">
+      <h2>Reply 1 by bob</h2>
+      <p>Resolve DNS once, verify all IPs are unicast, and pass a pinned lookup function to http.Agent.</p>
+    </div>
+    <div class="post">
+      <h2>Reply 2 by carol</h2>
+      <p>Also remember to pass servername on HTTPS requests so TLS certificate validation still checks the hostname.</p>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head><title>Benchmark Search Results</title></head>
+<body>
+  <header><nav><a href="/about">About</a> <a href="/login">Login</a></nav></header>
+  <main>
+    <h1>Search results</h1>
+    <div class="search-result">
+      <h2><a href="/docs/workers-pricing?plan=paid#limits">Cloudflare Workers Paid Plan</a></h2>
+      <p class="snippet">Pricing and billing breakdown for Cloudflare Workers paid plan ($5/month base fee).</p>
+      <time datetime="2025-02-01">Feb 1, 2025</time>
+    </div>
+    <div class="search-result">
+      <h2><a href="/docs/workers-limits">Workers Runtime Limits</a></h2>
+      <p class="snippet">Engineering configuration guide for CPU time, memory, and subrequest limits.</p>
+      <time datetime="2024-06-01">Jun 1, 2024</time>
+    </div>
+    <div class="search-result">
+      <h2><a href="/docs/workers-pricing?plan=paid#duplicate">Duplicate Pricing Link</a></h2>
+      <p class="snippet">Should be deduplicated by normalized URL.</p>
+    </div>
+    <div class="search-result">
+      <h2><a href="http://127.0.0.1/admin">Internal Admin</a></h2>
+      <p class="snippet">Unsafe loopback link that must be filtered out.</p>
+    </div>
+    <div class="search-result">
+      <h2><a href="javascript:alert(1)">Unsafe JS</a></h2>
+      <p class="snippet">Unsafe script link.</p>
+    </div>
+  </main>
+  <footer><a href="/privacy">Privacy</a></footer>
+</body>
+</html>

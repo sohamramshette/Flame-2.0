@@ -1,137 +1,144 @@
 # SmartSlice — Smart Webpage Extraction for AI Agents
 
-SmartSlice accepts a public webpage URL and a natural-language question, finds relevant heading-aware sections, and returns one selected section with useful context and a source reference. The goal is to reduce tokens by at least 70% without hiding whether the answer is supported by the page. That target is measured in tests; it is not assumed for every page or query.
+SmartSlice allows AI agents to retrieve only relevant, verifiable information from webpages instead of consuming entire webpages, using a three-step **Find → Inspect → Open** workflow.
 
-## Stack
+## Technology Stack
 
-- Frontend: React + Vite
-- Backend: Node.js + Express
-- HTTP: Axios
-- HTML parsing and extraction: Cheerio, JSDOM, Mozilla Readability
-- Ranking: BM25
-- Token measurement: js-tiktoken (`cl100k_base`)
-- Validation and configuration: Zod, dotenv
+- **Frontend:** React, Vite, JavaScript, Plain CSS, Axios
+- **Backend:** Node.js, Express.js, dotenv, `ipaddr.js`, Cheerio, JSDOM, `@mozilla/readability`, Zod (for upcoming request validation)
+- **Monorepo:** npm workspaces (`backend`, `frontend`)
 
 No Python service, database, browser automation, or external AI API is used.
 
-## Run locally
+## Prerequisites
 
-Requirements: Node.js 22.22.2+ (or Node.js 24.15+) and npm.
+- Node.js 20+ (verified on Node.js 24.18.0)
+- npm 10+
 
-```sh
+## Installation
+
+```bash
 npm install
 ```
 
-Copy `backend/.env.example` to `backend/.env` if you need to change the defaults. Start the API and Vite development server together:
+Optionally copy `backend/.env.example` to `backend/.env` to customize environment variables:
 
-```sh
-npm run dev
+```env
+HOST=127.0.0.1
+PORT=8787
+NODE_ENV=development
+FETCH_TIMEOUT_MS=10000
+FETCH_MAX_BYTES=2097152
+FETCH_MAX_REDIRECTS=3
 ```
 
-The frontend runs at `http://localhost:5173`; the API runs at `http://localhost:8000`. Vite proxies `/find`, `/inspect`, and `/open` to Express. To run either app separately, use `npm run dev --workspace backend` or `npm run dev --workspace frontend`.
+## Development Commands
 
-Useful commands:
+Run from the repository root:
 
-```sh
-npm test
-npm run build
-npm start
+```bash
+npm run dev           # Start both backend (127.0.0.1:8787) and frontend (5173)
+npm run dev:backend   # Start Express backend only
+npm run dev:frontend  # Start Vite frontend only
+npm run build         # Build the frontend for production
+npm test              # Run all Phase 1–4 offline tests
+npm start             # Start the production Express backend on 127.0.0.1:8787
 ```
 
-`npm start` starts the Express API only. Configure it with:
+Vite proxies `/api/*` requests from `http://localhost:5173` to `http://127.0.0.1:8787`.
 
-| Variable | Default | Purpose |
-| --- | --- | --- |
-| `PORT` | `8000` | Express listening port |
-| `FRONTEND_URL` | `http://localhost:5173` | Allowed browser origin |
-| `REQUEST_TIMEOUT_MS` | `10000` | Per-request page-fetch timeout |
-| `MAX_RESPONSE_BYTES` | `2000000` | Maximum downloaded HTML size |
-| `VITE_API_BASE_URL` | empty | Optional API base URL for the frontend |
+## Available API Endpoints
 
-## API
+### Official Benchmark Contract (`agent-search/1`)
 
-All endpoints accept and return JSON. Validation and application failures use an HTTP error status and an object shaped like `{ "error": { "code": "...", "message": "..." } }`.
+| Method | Path | Status | Behavior |
+| --- | --- | --- | --- |
+| `POST` | `/find` | Implemented | Discovers & ranks up to 10 sources (`source.search_url`, direct URLs in query, or optional `SEARCH_PROVIDER`) within `<= 64 KiB` |
+| `POST` | `/inspect` | Implemented | Fetches, extracts, and segments URL into `{ "outline": [...], "warnings": [...] }` (`<= 64 KiB`) |
+| `POST` | `/open` | Implemented | Returns `{ "slice_id", "kind", "content", "date", "warnings" }` (`<= 256 KiB`) for the requested slice |
 
-### `POST /find`
+### Frontend Health & Legacy Placeholders
 
-Ranks user-supplied candidate URLs, or a small predefined set of MDN pages if none are supplied. It is not a general web search endpoint.
+| Method | Path | Status | Behavior |
+| --- | --- | --- | --- |
+| `GET` | `/api/health` | Implemented | Returns `{ "success": true, "message": "SmartSlice API is running" }` (`200`) |
+| `POST` | `/api/find`, `/api/inspect`, `/api/open` | Phase 1 Placeholders | Return `501 Not Implemented` |
+
+## Current Implementation Status
+
+- **Phase 1 (Complete):** Monorepo workspace setup, Express API skeleton, `/api/health`, `501` placeholders for `/api/find`, `/api/inspect`, `/api/open`, centralized error handling, Vite `/api` proxy, and minimal React landing page.
+- **Phase 2 (Complete):** Secure webpage fetching (`backend/src/services/fetchPage.js`) and URL/SSRF validation (`backend/src/utils/validateUrl.js`) with DNS pinning, redirect validation, and streaming byte limits.
+- **Phase 3 (Complete):** HTML parsing (`parser.js`), conservative boilerplate cleaning (`cleanHtml.js`), Readability + structured DOM fallback (`extractContent.js`), semantic block extraction (`extractBlocks.js`), heading-aware segmentation (`segmenter.js`), and internal pipeline (`pagePipeline.js`).
+- **Phase 4 (Complete):** Official `agent-search/1` root endpoints (`POST /find` provisional empty, `POST /inspect`, `POST /open`) bound to `127.0.0.1:8787`.
+- **Phase 5 (Complete):** Weighted BM25 slice ranking (`ranker.js`, `buildSearchDocument.js`) and exact `js-tiktoken` (`cl100k_base`) token counting (`tokenizer.js`) integrated into `/inspect`.
+- **Phase 6 (Complete):** In-memory LRU + TTL page cache (`pageCache.js`) shared between `/inspect` and `/open`, table-row splitting for oversized tables, URL-normalized slice IDs, and guaranteed `cl100k_base` token-count consistency.
+- **Phase 7 (Complete):** Source discovery & `/find` (`discoveryService.js`, `benchmarkSearchProvider.js`, `directUrlProvider.js`, `configuredSearchProvider.js`, `rankSources.js`) with role-aware, freshness-aware, and trust-scored ranking.
+- **Not yet implemented:** Interactive SmartSlice frontend dashboard.
+
+## Phase 7 Source Discovery & `/find`
+
+- **Discovery Priority:** (1) Benchmark-supplied `source.search_url` (fetched via SSRF-safe `fetchPage` with no fallback to other sites on failure), (2) direct public HTTP(S) URLs embedded in `query`, (3) optional configured search provider (`SEARCH_PROVIDER=tavily` + `SEARCH_API_KEY` env vars; returns `[]` when unconfigured).
+- **Source Ranking (`backend/src/utils/rankSources.js`):** Deduplicates by normalized URL, ranks using source-level BM25 (`title: 4`, `snippet: 3`, `urlPath: 1.5`) + query-term overlap, role-aware signals (`engineering`, `finance`, `security`, `legal`, with general fallback for arbitrary roles), freshness (`max_age_days` boosts recent dated results, penalizes stale dated results, and retains undated sources neutrally), conservative `trust` (`0.1`–`0.95`), and deterministic `why` (`<= 300` chars).
+- **Local Benchmark Smoke Check:**
+  ```bash
+  export ENGINE_CMD="node backend/src/server.js"
+  export PORT=8787
+  export QUERY="https://example.com/"
+  bash run-benchmark.sh
+  ```
+
+## Phase 6 Caching & Slice Optimization
+
+- **In-Memory Page Cache (`backend/src/services/pageCache.js`):** Caches processed page results (slices, metadata, warnings) keyed by normalized URL (stripping `#fragment` and default `:80`/`:443` ports). Uses `5 minute` TTL, `100` max entries with LRU eviction, concurrent in-flight deduplication, and defensive `structuredClone` isolation. Failed fetches are never cached.
+- **Oversized Slice Strategy (`backend/src/services/segmenter.js`):** Splits oversized sections by: (1) subsection headings, (2) table row boundaries while preserving table captions and column headers, (3) paragraph boundaries, (4) sentence boundaries, and (5) UTF-8-safe character boundaries (`truncateUtf8Safe`) as a last resort.
+- **Slice ID & Token Consistency:** Slice IDs hash `normalizedUrl | headingPath | position | content` with SHA-256, remaining stable across cached requests and ranking order changes. `/inspect` computes `tokens` with `cl100k_base` on the exact bounded content string returned by `/open`.
+- **Limitations:** Cache is process-local and volatile (clears on restart); no verified publication date extraction yet (`date: null`).
+
+## Phase 5 Ranking & Tokenization
+
+- **BM25 Ranking (`backend/src/services/ranker.js`):** Ranks slices per query using BM25 (`k1 = 1.5`, `b = 0.75`) with deterministic tie-breaking by original document position. BM25 provides lexical relevance, not semantic understanding.
+- **Weighted Search Documents (`backend/src/utils/buildSearchDocument.js`):** Normalizes Unicode (`NFKC`), preserves compound identifiers (`v2.4.1`, `CVE-2025-12345`, `model-X100`, `2025-02-14`), and weights fields (`pageTitleWeight: 1`, `headingWeight: 3`, `headingPathWeight: 2`, `bodyWeight: 1`, `tableHeaderWeight: 2`, `codeIdentifierWeight: 1.5`).
+- **Exact Token Counting (`backend/src/services/tokenizer.js`):** Uses `js-tiktoken` (`cl100k_base`) initialized once at startup to count exact tokens of each slice's `/open` `content` string.
+- **Exact `/open` Retrieval:** `/open` never re-ranks or rewrites content—it returns the exact slice matching `slice_id` with UTF-8-safe byte budgeting (`<= 256 KiB`).
+
+## Phase 3 Extraction Architecture
+
+```text
+fetchPage(url) -> parsePage(html, finalUrl) -> extractContent(parsed) -> segmentContent(extracted)
+```
+
+1. **`parsePage` (`backend/src/services/parser.js`)**: Validates HTML/base URL, extracts title, canonical URL, description, language, and resolved safe links.
+2. **`cleanHtml` (`backend/src/utils/cleanHtml.js`)**: Strips `<script>`, `<style>`, `<iframe>`, `<svg>`, `<template>`, inline event handlers, and obvious boilerplate conservatively.
+3. **`extractContent` (`backend/src/services/extractContent.js`)**: Runs Mozilla Readability inside a script-disabled JSDOM instance (always closing `window`), falling back to a deterministic DOM root (`main`, `article`, `[role="main"]`, `#content`, `body`) when Readability returns `null` or drops structured tables/sections.
+4. **`extractBlocks` (`backend/src/utils/extractBlocks.js`)**: Converts the selected DOM into ordered `heading`, `paragraph`, `list`, `table` (preserving captions, headers, rows, and `rowspan`/`colspan` metadata), `quote`, and `code` blocks.
+5. **`segmentContent` (`backend/src/services/segmenter.js`)**: Produces heading-aware slices with `headingPath`, deterministic SHA-256 `sliceId`s, intact tables/quotes/code blocks, and sentence-boundary splitting with overlap for oversized sections.
+
+### Example Pipeline Output
 
 ```json
 {
-  "query": "minimum RAM requirement",
-  "role": "technical",
-  "freshness": "latest",
-  "candidateUrls": ["https://example.com/docs"]
-}
-```
-
-`role` is an optional ranking hint; `freshness` accepts `any`, `recent`, or `latest`. The MVP does not verify publication dates or trust scores. A non-`any` freshness preference is returned as a warning rather than an invented date or score.
-
-```json
-{
-  "results": [
+  "requestedUrl": "https://example.com/docs",
+  "finalUrl": "https://example.com/docs",
+  "title": "SmartSlice SDK Docs",
+  "fetchedAt": "2026-12-26T10:00:00.000Z",
+  "extractionMethod": "readability",
+  "slices": [
     {
-      "url": "https://example.com/docs",
-      "title": "Example documentation",
-      "relevance_score": 1.23,
-      "reason": "Matched query terms: requirement, ram."
+      "sliceId": "slice-a1b2c3d4e5f6",
+      "heading": "Configuration",
+      "headingPath": ["Documentation", "Getting Started", "Configuration"],
+      "type": "section",
+      "content": "Set FETCH_TIMEOUT_MS to control request timeouts.",
+      "links": [],
+      "blockTypes": ["paragraph", "code"],
+      "position": 3
     }
   ],
   "warnings": []
 }
 ```
 
-### `POST /inspect`
+## Supported Types & Limitations
 
-Fetches the HTML, removes common clutter, extracts readable content, splits it by headings, and ranks sections against the query. The response contains only section metadata, not the complete page.
-
-```json
-{ "url": "https://example.com/docs", "query": "minimum RAM requirement" }
-```
-
-Each returned slice includes `slice_id`, `heading`, optional `parent_headings`, `content_type`, `relevance_score`, and a lexical-match `reason`. The complete extracted text and slices are kept in a bounded, in-memory cache for ten minutes so `/open` can retrieve them.
-
-### `POST /open`
-
-Open a `slice_id` returned by a prior inspection. The cache is process-local and volatile; inspect the URL again after a restart or cache expiry.
-
-```json
-{ "url": "https://example.com/docs", "slice_id": "slice_001" }
-```
-
-The response contains `heading`, extracted `content`, `surrounding_context`, and `source_reference` (`url` and section). Tables are rendered with their header row. `original_tokens` counts the full extracted Readability text. `returned_tokens` counts the JSON-serialized content payload (URL, slice ID, heading, content, context, source reference, and warnings); the three measurement fields are excluded to avoid a self-referential count. Both use `cl100k_base`. `reduction_percent` uses:
-
-```
-((original_tokens - returned_tokens) / original_tokens) * 100
-```
-
-The actual reduction is reported per slice. It can be below 70%; such responses include a warning rather than claiming the target was met.
-
-## Extraction and safety
-
-The fetcher allows only HTTP(S), rejects credentials and local/private/reserved IP addresses, resolves DNS before connecting, and pins the socket to the validated public address. Every redirect is independently checked and pinned. Requests have time and response-size limits, do not use environment proxies, and accept only HTML/XHTML content types. Login-protected pages and access-control bypasses are out of scope.
-
-Readability extracts the main article from a Cheerio-cleaned document. The segmenter preserves heading hierarchy and table headers. BM25 is lexical and may miss paraphrases or pages rendered entirely by client-side JavaScript; this MVP does not run a browser. Webpage text is treated as untrusted content and is never executed or treated as instructions.
-
-## Project layout
-
-```text
-backend/
-  src/
-    app.js
-    server.js
-    routes/                 # find, inspect, open
-    services/               # fetcher, parser, segmenter, ranker, tokenizer, cache
-    utils/                  # URL validation and API errors
-  tests/
-frontend/
-  src/
-  index.html
-  vite.config.js
-```
-
-## Evaluation
-
-Run `npm test` to verify URL restrictions, API input validation, extraction and table structure, BM25 ranking, and token reduction on a controlled HTML fixture. That fixture asserts at least 70% savings while checking that the selected section contains the expected answer. It is a repeatable pipeline check, not a claim that every public page meets the target. For a hackathon evaluation, also measure answer correctness and reduction on several independently verified real pages and report failed extractions.
-
-The in-memory cache and predefined URL list are intentionally simple. A real search provider, verified freshness, semantic ranking, persistent storage, and JavaScript-rendered pages are future work.
+- **Supported:** Static public HTML (`text/html`, `application/xhtml+xml`) over HTTP (`80`) and HTTPS (`443`).
+- **Limitations:** Static HTML extraction does not execute client-side JavaScript and may not support heavily dynamic SPAs or authenticated pages. Fetching does not guarantee permission to use or redistribute webpage content.

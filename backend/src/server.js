@@ -1,7 +1,9 @@
 import "dotenv/config";
-import { createApp } from "./app.js";
+import app from "./app.js";
 
-const port = Number(process.env.PORT || 8000);
-createApp().listen(port, () => {
-  console.log(`SmartSlice API listening on http://localhost:${port}`);
+const HOST = process.env.HOST || "127.0.0.1";
+const PORT = Number(process.env.PORT) || 8787;
+
+app.listen(PORT, HOST, () => {
+  console.log(`SmartSlice API listening on http://${HOST}:${PORT}`);
 });

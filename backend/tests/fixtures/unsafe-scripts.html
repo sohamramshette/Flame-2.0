@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <title>Security Test Page</title>
+  <style>body { color: red; }</style>
+  <script>window.__xssExecuted = true;</script>
+</head>
+<body onload="evil()">
+  <noscript>Enable JS to view ads.</noscript>
+  <iframe src="https://evil.example.com/frame"></iframe>
+  <svg><script>alert(1)</script></svg>
+  <template><p>Hidden template content</p></template>
+  <main>
+    <h1 onclick="steal()">Safe Heading</h1>
+    <p>Legitimate content that must survive cleaning.</p>
+  </main>
+</body>
+</html>

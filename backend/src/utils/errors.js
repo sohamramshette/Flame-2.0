@@ -6,3 +6,10 @@ export class AppError extends Error {
     this.code = code;
   }
 }
+
+export class FetchError extends AppError {
+  constructor(code, message, statusCode = 502) {
+    super(message, statusCode, code);
+    this.name = "FetchError";
+  }
+}

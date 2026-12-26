@@ -1,50 +1,93 @@
-import { Readability } from "@mozilla/readability";
-import { JSDOM } from "jsdom";
 import * as cheerio from "cheerio";
 import { AppError } from "../utils/errors.js";
 
-const irrelevantSelectors = [
-  "script",
-  "style",
-  "noscript",
-  "nav",
-  "footer",
-  "body > header",
-  "[role=banner]",
-  "aside",
-  "form",
-  "button",
-  "svg",
-  "canvas",
-  "[role=navigation]",
-  "[role=advertisement]"
-];
+export function normalizeWhitespace(text) {
+  return String(text || "").replace(/\s+/g, " ").trim();
+}
 
-export function parsePage(html, pageUrl) {
-  const $ = cheerio.load(html);
-  $(irrelevantSelectors.join(",")).remove();
-  const cleanedHtml = $.html();
-  const dom = new JSDOM(cleanedHtml, { url: pageUrl });
-  let article;
+export function resolveSafeLink(href, baseUrl) {
+  if (typeof href !== "string") return null;
+  const trimmed = href.trim();
+  if (!trimmed || trimmed.startsWith("#")) return null;
+  if (/^(javascript|mailto|tel|data|blob|vbscript):/i.test(trimmed)) {
+    return null;
+  }
+
   try {
-    article = new Readability(dom.window.document).parse();
-  } finally {
-    dom.window.close();
+    const resolved = new URL(trimmed, baseUrl);
+    if (!["http:", "https:"].includes(resolved.protocol)) {
+      return null;
+    }
+    resolved.hash = "";
+    return resolved.href;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Parses raw HTML using finalUrl as the base URL, extracting metadata,
+ * normalized text fields, and resolved links without executing scripts.
+ */
+export function parsePage(html, finalUrl) {
+  if (typeof html !== "string" || !html.trim()) {
+    throw new AppError("HTML content must be a non-empty string.", 422, "EMPTY_PAGE_CONTENT");
   }
 
-  if (!article?.content) {
-    throw new AppError("Readable main content could not be extracted from this page.", 422, "NO_READABLE_CONTENT");
+  let parsedBaseUrl;
+  try {
+    parsedBaseUrl = new URL(finalUrl);
+  } catch {
+    throw new AppError("A valid finalUrl is required to parse the page.", 400, "INVALID_URL");
   }
 
-  const content = cheerio.load(article.content).root().text().replace(/\s+/g, " ").trim();
-  if (!content) {
-    throw new AppError("The page did not contain readable text.", 422, "EMPTY_PAGE_CONTENT");
+  if (!["http:", "https:"].includes(parsedBaseUrl.protocol)) {
+    throw new AppError("Only HTTP and HTTPS base URLs are supported.", 400, "INVALID_URL");
   }
+
+  const $ = cheerio.load(html);
+
+  const rawTitle =
+    $("title").first().text() ||
+    $('meta[property="og:title"]').attr("content") ||
+    $("h1").first().text() ||
+    parsedBaseUrl.href;
+  const title = normalizeWhitespace(rawTitle) || parsedBaseUrl.href;
+
+  const rawCanonical = $('link[rel="canonical"]').attr("href");
+  const canonicalUrl = rawCanonical ? resolveSafeLink(rawCanonical, parsedBaseUrl.href) : null;
+
+  const rawDescription =
+    $('meta[name="description"]').attr("content") ||
+    $('meta[property="og:description"]').attr("content") ||
+    "";
+  const description = normalizeWhitespace(rawDescription);
+
+  const rawLang =
+    $("html").attr("lang") ||
+    $('meta[http-equiv="content-language"]').attr("content") ||
+    "";
+  const language = normalizeWhitespace(rawLang).toLowerCase();
+
+  const seenUrls = new Set();
+  const links = [];
+  $("a[href]").each((_, el) => {
+    const resolvedUrl = resolveSafeLink($(el).attr("href"), parsedBaseUrl.href);
+    if (!resolvedUrl || seenUrls.has(resolvedUrl)) return;
+    seenUrls.add(resolvedUrl);
+    links.push({
+      text: normalizeWhitespace($(el).text()),
+      url: resolvedUrl
+    });
+  });
 
   return {
-    title: article.title?.trim() || pageUrl,
-    contentHtml: article.content,
-    text: content,
-    warnings: article.excerpt ? [] : ["The page did not provide a readable summary."]
+    title,
+    finalUrl: parsedBaseUrl.href,
+    canonicalUrl,
+    description,
+    language,
+    links,
+    html
   };
 }
