@@ -10,8 +10,10 @@ const TRANSIENT_HTTP_STATUSES = new Set([429, 503]);
 const HTML_CONTENT_TYPE_RE = /^(text\/html|application\/xhtml\+xml)(?:\s*;|$)/i;
 const PDF_CONTENT_TYPE_RE = /^(application\/pdf)(?:\s*;|$)/i;
 const DEFAULT_USER_AGENT =
-  process.env.FETCH_USER_AGENT ||
   "SmartSlice/1.0 (+https://github.com/sohamramshette/Flame-2.0; research-extraction-agent)";
+function getUserAgent() {
+  return process.env.FETCH_USER_AGENT || DEFAULT_USER_AGENT;
+}
 const MAX_TRANSIENT_RETRIES = 1;
 const MAX_RETRY_DELAY_MS = 2000;
 
@@ -183,7 +185,7 @@ function performSingleRequest({ url, hostname, addresses, timeoutMs, maxBytes, r
         Host: url.host,
         Accept: "text/html, application/xhtml+xml;q=0.9",
         "Accept-Encoding": "identity",
-        "User-Agent": DEFAULT_USER_AGENT
+        "User-Agent": getUserAgent()
       }
     };
 

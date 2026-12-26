@@ -21,6 +21,8 @@ const DEFAULT_CACHE_MAX_ENTRIES = 200;
 const DEFAULT_MAX_CANDIDATES = 8;
 const DEFAULT_CONCURRENCY = 3;
 const DEFAULT_TIMEOUT_MS = 1800;
+const PRIMARY_PREFLIGHT_HOST_RE =
+  /(?:^|\.)(?:sec\.gov|law\.cornell\.edu|rfc-editor\.org|ietf\.org|peps\.python\.org|wikipedia\.org|statcan\.gc\.ca|census\.gov|go\.dev|sqlite\.org|postgresql\.org|nobelprize\.org)$/i;
 
 export function classifyUsabilityError(error) {
   if (!error) return USABILITY_STATES.UNKNOWN;
@@ -107,9 +109,17 @@ export function createUsabilityCache(options = {}) {
 
 export const defaultUsabilityCache = createUsabilityCache();
 
+const SOCIAL_LOGIN_HOST_RE =
+  /(?:^|\.)(?:facebook\.com|fb\.com|instagram\.com|threads\.com|threads\.net|linkedin\.com|twitter\.com|x\.com)$/i;
+
 export async function probeSingleSource(url, options = {}, deps = {}) {
   const startedAt = performance.now();
-  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  let hostForTimeout = "";
+  try { hostForTimeout = new URL(url).hostname; } catch {}
+  const baseTimeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const timeoutMs = PRIMARY_PREFLIGHT_HOST_RE.test(hostForTimeout)
+    ? Math.max(baseTimeoutMs, 4500)
+    : baseTimeoutMs;
 
   try {
     if (deps.processPage) {
@@ -126,8 +136,26 @@ export async function probeSingleSource(url, options = {}, deps = {}) {
         { ...(deps.fetchDeps || {}), resolveHost: deps.resolveHost }
       );
       if (typeof fetched?.html === "string") {
-        const parsed = parsePage(fetched.html, fetched.finalUrl || url);
-        extractContent(parsed);
+        // Skip expensive full JSDOM/Readability parsing during preflight for very large HTML (>512 KiB)
+        // such as SEC 10-K filings and long RFCs; verify non-empty markup quickly instead.
+        if (fetched.html.length > 524288) {
+          if (!/<(?:p|table|div|article|main|pre|section)\b/i.test(fetched.html)) {
+            throw new AppError("Large HTML response lacks readable markup.", 422, "NO_READABLE_CONTENT");
+          }
+        } else {
+          const parsed = parsePage(fetched.html, fetched.finalUrl || url);
+          const extracted = extractContent(parsed);
+          let host = "";
+          try { host = new URL(fetched.finalUrl || url).hostname; } catch {}
+          const wordCount = (extracted.blocks || [])
+            .map((b) => String(b.text || "").trim())
+            .join(" ")
+            .split(/\s+/)
+            .filter(Boolean).length;
+          if (SOCIAL_LOGIN_HOST_RE.test(host) && wordCount < 45) {
+            throw new AppError("Social page returned only a thin login/stub shell.", 422, "NO_READABLE_CONTENT");
+          }
+        }
       }
     }
     return {

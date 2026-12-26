@@ -80,7 +80,8 @@ function addFieldTokens(freqMap, text, weight) {
 }
 
 const PRIMARY_HOST_RE =
-  /\.(gov|edu|int)$|\.ac\.[a-z]{2,}$|(?:^|\.)(?:sec\.gov|ietf\.org|rfc-editor\.org|w3\.org|iana\.org|courtlistener\.com|supremecourt\.gov|peps\.python\.org|docs\.python\.org|aclanthology\.org|nasa\.gov|nobelprize\.org|developer\.mozilla\.org|developers\.cloudflare\.com|wikipedia\.org|go\.dev|golang\.org|ruby-lang\.org|sqlite\.org|britannica\.com|thecanadianencyclopedia\.ca|olympics\.com|docs\.aws\.amazon\.com|aws\.amazon\.com|cloud\.google\.com|learn\.microsoft\.com|nodejs\.org|rust-lang\.org|ecma-international\.org|unicode\.org|arxiv\.org|pypi\.org|npmjs\.com)$/i;
+  /\.(gov|edu|int)$|\.ac\.[a-z]{2,}$|(?:^|\.)(?:sec\.gov|ietf\.org|rfc-editor\.org|w3\.org|iana\.org|courtlistener\.com|supremecourt\.gov|justia\.com|law\.cornell\.edu|oyez\.org|peps\.python\.org|docs\.python\.org|aclanthology\.org|nasa\.gov|nobelprize\.org|developer\.mozilla\.org|developers\.cloudflare\.com|wikipedia\.org|go\.dev|golang\.org|ruby-lang\.org|sqlite\.org|postgresql\.org|statcan\.gc\.ca|britannica\.com|thecanadianencyclopedia\.ca|olympics\.com|docs\.aws\.amazon\.com|aws\.amazon\.com|cloud\.google\.com|learn\.microsoft\.com|nodejs\.org|rust-lang\.org|ecma-international\.org|unicode\.org|arxiv\.org|pypi\.org|npmjs\.com)$/i;
+const PERSONAL_MIRROR_HOST_RE = /\.(?:vercel\.app|wordpress\.com|blogspot\.com|github\.io)$/i;
 const PRIMARY_PATH_RE = /\/(?:docs|documentation|api|spec|reference|edgar|archives|recall|advisories?|security|rfc|financials?|investors?|annual-report|releaselog|releases)\b/i;
 const IR_SUBDOMAIN_RE = /^(?:ir|investors?|investor)\./i;
 const SOCIAL_VIDEO_HOST_RE =
@@ -132,7 +133,7 @@ function computeAuthorityBonus(candidate, docFreq, queryText = "") {
     const parsed = new URL(candidate.url);
     const host = parsed.hostname.toLowerCase();
     const path = parsed.pathname.toLowerCase();
-    if (PRIMARY_HOST_RE.test(host) || IR_SUBDOMAIN_RE.test(host)) bonus += 1.25;
+    if (PRIMARY_HOST_RE.test(host) || IR_SUBDOMAIN_RE.test(host)) bonus += 1.6;
     if (PRIMARY_PATH_RE.test(path)) bonus += 0.4;
     if (SOCIAL_VIDEO_HOST_RE.test(host)) {
       const qLower = String(queryText).toLowerCase();
@@ -140,6 +141,8 @@ function computeAuthorityBonus(candidate, docFreq, queryText = "") {
       if (!explicitlyRequested) bonus -= 4.5;
     } else if (LOW_VALUE_AGGREGATOR_RE.test(host)) {
       bonus -= 2.5;
+    } else if (PERSONAL_MIRROR_HOST_RE.test(host)) {
+      bonus -= 0.9;
     } else if (UNTRUSTED_PATH_RE.test(path)) {
       bonus -= 0.5;
     }

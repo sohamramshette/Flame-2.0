@@ -8,6 +8,19 @@ const DEFAULT_BM25_OPTIONS = {
 const QUOTED_PHRASE_RE = /"([^"]{2,120})"/g;
 const NUMERIC_OR_SECTION_RE = /^\d+(?:\.\d+)*$/;
 const REVIEW_HEADING_RE = /\b(?:reviews?|comments?|customer feedback|user feedback|replies)\b/i;
+const TABLE_INTENT_RE =
+  /\b(?:table|standings|ranking|overall|all rounds|deprecated|deprecation|balance sheet|income statement|registry|census|medal|matrix|numeric types)\b/i;
+const SUMMARY_TABLE_HEADING_RE =
+  /\b(?:ranking|standings|summary|totals?|overall|deprecated|deprecations|balance sheet|income statement|registry|numeric types|final table)\b/i;
+const SUBGROUP_OR_WITHDRAWN_RE =
+  /\b(?:withdrawn|modules to keep|not deprecated|group [a-h])\b/i;
+const END_SECTION_HEADING_RE =
+  /^(?:external links|see also|references|further reading|bibliography|notes|sources|citations)\b/i;
+const TOC_OR_EXHIBITS_RE =
+  /(?:\(b\)\s*exhibits:|table of contents|incorporated herein by reference|item\s+15\.\s*exhibits)/i;
+const LEAD_FACT_INTENT_RE =
+  /\b(?:born|birth|died|death|founded|launched|launch|named for|namesake|designed|discovered|invented|biography|opened)\b/i;
+const MARKDOWN_TABLE_RE = /\|[\s-]{3,}\|/;
 
 function extractQuotedPhrases(query) {
   if (typeof query !== "string" || !query.includes('"')) return [];
@@ -45,7 +58,26 @@ export function rankSlices(query, slices, options = {}) {
     }));
   }
 
-  const searchDocs = slices.map((slice) => buildSearchDocument(slice, options));
+  // Prevent identical pageTitle tokens from inflating short header/stub slices across a multi-slice document.
+  const pageTitleNorm = String(options.pageTitle || "").trim().toLowerCase();
+  const searchDocs = slices.map((slice) => {
+    let sliceOpts =
+      slices.length > 1 && options.weights?.pageTitleWeight === undefined
+        ? { ...options, weights: { ...(options.weights || {}), pageTitleWeight: 0 } }
+        : options;
+    const headingStr = String(slice.heading || "").trim();
+    if (
+      slices.length > 1 &&
+      ((slice.type === "section" && pageTitleNorm && headingStr.toLowerCase() === pageTitleNorm) ||
+        headingStr.length > 75)
+    ) {
+      sliceOpts = {
+        ...sliceOpts,
+        weights: { ...(sliceOpts.weights || {}), pageTitleWeight: 0, headingWeight: 0.75, headingPathWeight: 0.5 }
+      };
+    }
+    return buildSearchDocument(slice, sliceOpts);
+  });
   const totalDocs = searchDocs.length;
   const avgDocLength =
     searchDocs.reduce((sum, doc) => sum + doc.length, 0) / (totalDocs || 1);
@@ -62,6 +94,21 @@ export function rankSlices(query, slices, options = {}) {
   }
 
   const queryWantsReviews = REVIEW_HEADING_RE.test(queryText);
+  const queryWantsTableOrRanking = TABLE_INTENT_RE.test(queryText);
+  const queryWantsOverall = /\b(?:final|overall|all rounds|standings|ranking|deprecated|deprecation)\b/i.test(queryText);
+  const queryWantsLeadFact = LEAD_FACT_INTENT_RE.test(queryText);
+  const queryWantsEndSection = END_SECTION_HEADING_RE.test(queryText.trim());
+  const queryWantsExhibits = /\b(?:exhibit|exhibits|table of contents)\b/i.test(queryText);
+  const bodyTokenSets = slices.map((slice) => new Set(tokenizeText(slice.content || "")));
+  const bodyDocFreq = new Map();
+  for (const term of queryTerms) {
+    let bdf = 0;
+    for (const set of bodyTokenSets) {
+      if (set.has(term)) bdf += 1;
+    }
+    bodyDocFreq.set(term, bdf);
+  }
+  const rareDfThreshold = Math.max(2, Math.floor(totalDocs * 0.08));
 
   const scored = slices.map((slice, originalPosition) => {
     const doc = searchDocs[originalPosition];
@@ -87,6 +134,24 @@ export function rankSlices(query, slices, options = {}) {
     if (matchedTerms.length > 0) {
       score += numericMatchBonus;
 
+      // Reward distinct query-term coverage and rare terms inside the slice's OWN body text
+      // (prevents short metadata banners, TOC pages, and long case-caption headings from dominating).
+      if (slices.length > 1 && queryTerms.length > 1) {
+        const bodySet = bodyTokenSets[originalPosition];
+        let bodyHits = 0;
+        let rareBodyHits = 0;
+        for (const term of queryTerms) {
+          if (bodySet.has(term)) {
+            bodyHits += 1;
+            if ((bodyDocFreq.get(term) || 0) <= rareDfThreshold) {
+              rareBodyHits += 1;
+            }
+          }
+        }
+        score += (bodyHits / queryTerms.length) * 5.0;
+        score += Math.min(4.5, rareBodyHits * 1.5);
+      }
+
       if (quotedPhrases.length > 0) {
         const lowerCombined = `${slice.heading || ""}\n${slice.content || ""}`.toLowerCase();
         for (const phrase of quotedPhrases) {
@@ -98,6 +163,37 @@ export function rankSlices(query, slices, options = {}) {
 
       if (!queryWantsReviews && REVIEW_HEADING_RE.test(slice.heading || "")) {
         score -= 0.4;
+      }
+
+      if (!queryWantsEndSection && END_SECTION_HEADING_RE.test(String(slice.heading || "").trim())) {
+        score -= 4.0;
+      }
+
+      if (!queryWantsExhibits && slices.length > 2 && TOC_OR_EXHIBITS_RE.test((slice.content || "").slice(0, 600))) {
+        score -= 3.5;
+      }
+
+      if (queryWantsLeadFact && originalPosition <= 1 && !END_SECTION_HEADING_RE.test(String(slice.heading || "").trim())) {
+        score += 3.0;
+      }
+
+      if (queryWantsTableOrRanking) {
+        const headingText = String(slice.heading || "");
+        const contentText = slice.content || "";
+        const isSubstantialTable = contentText.length >= 250;
+        const isPureTable = slice.type === "table" && isSubstantialTable;
+        const hasTable = isPureTable || (isSubstantialTable && MARKDOWN_TABLE_RE.test(contentText));
+        if (isPureTable) {
+          score += 3.2;
+        } else if (hasTable) {
+          score += 2.2;
+        }
+        if (SUMMARY_TABLE_HEADING_RE.test(headingText)) {
+          score += 2.2;
+        }
+        if (queryWantsOverall && SUBGROUP_OR_WITHDRAWN_RE.test(`${headingText} ${contentText.slice(0, 120)}`)) {
+          score -= 2.5;
+        }
       }
     }
 

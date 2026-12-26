@@ -1,6 +1,8 @@
 import { searchBenchmarkSource } from "./searchProviders/benchmarkSearchProvider.js";
 import { extractDirectUrlCandidates } from "./searchProviders/directUrlProvider.js";
 import { searchConfiguredProvider } from "./searchProviders/configuredSearchProvider.js";
+import { searchWikipedia } from "./searchProviders/wikipediaSearchProvider.js";
+import { searchPrimaryCitations } from "./searchProviders/primaryCitationProvider.js";
 import { evaluateCandidateUsability, USABILITY_STATES } from "./sourceUsability.js";
 import { rankSources } from "../utils/rankSources.js";
 import { emitDiagnostic } from "../utils/diagnostics.js";
@@ -68,7 +70,33 @@ export async function discoverSources(request, deps = {}) {
       } else {
         provider = (process.env.SEARCH_PROVIDER || "").trim().toLowerCase() || "unconfigured";
         const providerFn = deps.searchConfiguredProvider || searchConfiguredProvider;
-        candidates = await providerFn(query, providerDeps);
+        const shouldAugment =
+          provider === "tavily" &&
+          (!deps.searchConfiguredProvider || typeof deps.searchWikipedia === "function");
+        if (shouldAugment) {
+          const wikiFn = deps.searchWikipedia || searchWikipedia;
+          const citeFn = deps.searchPrimaryCitations || searchPrimaryCitations;
+          const [primarySettled, wikiSettled, citeSettled] = await Promise.allSettled([
+            providerFn(query, providerDeps),
+            wikiFn(query, { timeoutMs: 2500 }),
+            citeFn(query, { timeoutMs: 2800 })
+          ]);
+          if (primarySettled.status === "rejected") {
+            throw primarySettled.reason;
+          }
+          const primaryList = Array.isArray(primarySettled.value) ? primarySettled.value : [];
+          const wikiList =
+            wikiSettled.status === "fulfilled" && Array.isArray(wikiSettled.value)
+              ? wikiSettled.value
+              : [];
+          const citeList =
+            citeSettled.status === "fulfilled" && Array.isArray(citeSettled.value)
+              ? citeSettled.value
+              : [];
+          candidates = [...citeList, ...primaryList, ...wikiList];
+        } else {
+          candidates = await providerFn(query, providerDeps);
+        }
         shouldPreflightConfiguredResults = true;
       }
     }
