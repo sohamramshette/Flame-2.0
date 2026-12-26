@@ -5,8 +5,26 @@ import { validateUrl } from "../utils/validateUrl.js";
 import { FetchError } from "../utils/errors.js";
 
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
+const TRANSIENT_HTTP_STATUSES = new Set([429, 503]);
 const HTML_CONTENT_TYPE_RE = /^(text\/html|application\/xhtml\+xml)(?:\s*;|$)/i;
-const DEFAULT_USER_AGENT = "SmartSlice/1.0 (AI Agent Webpage Extractor)";
+const DEFAULT_USER_AGENT =
+  process.env.FETCH_USER_AGENT ||
+  "SmartSlice/1.0 (+https://github.com/sohamramshette/Flame-2.0; research-extraction-agent)";
+const MAX_TRANSIENT_RETRIES = 1;
+const MAX_RETRY_DELAY_MS = 2000;
+
+function parseRetryAfterMs(headerValue) {
+  if (!headerValue) return 300;
+  const raw = String(headerValue).trim();
+  if (/^\d+$/.test(raw)) {
+    return Math.min(MAX_RETRY_DELAY_MS, Math.max(100, Number(raw) * 1000));
+  }
+  const dateMs = Date.parse(raw);
+  if (!Number.isNaN(dateMs)) {
+    return Math.min(MAX_RETRY_DELAY_MS, Math.max(100, dateMs - Date.now()));
+  }
+  return 300;
+}
 
 function parsePositiveInt(raw, fallback, name) {
   if (raw === undefined || raw === "") {
@@ -33,7 +51,7 @@ function parseNonNegativeInt(raw, fallback, name) {
 export function getFetchConfig(overrides = {}) {
   return {
     timeoutMs: overrides.timeoutMs ?? parsePositiveInt(process.env.FETCH_TIMEOUT_MS, 10000, "FETCH_TIMEOUT_MS"),
-    maxBytes: overrides.maxBytes ?? parsePositiveInt(process.env.FETCH_MAX_BYTES, 2097152, "FETCH_MAX_BYTES"),
+    maxBytes: overrides.maxBytes ?? parsePositiveInt(process.env.FETCH_MAX_BYTES, 4194304, "FETCH_MAX_BYTES"),
     maxRedirects: overrides.maxRedirects ?? parseNonNegativeInt(process.env.FETCH_MAX_REDIRECTS, 3, "FETCH_MAX_REDIRECTS")
   };
 }
@@ -170,7 +188,17 @@ function performSingleRequest({ url, hostname, addresses, timeoutMs, maxBytes, r
       }
 
       if (statusCode < 200 || statusCode >= 400) {
+        const retryAfter = res.headers["retry-after"];
         res.resume();
+        if (TRANSIENT_HTTP_STATUSES.has(statusCode)) {
+          finish(null, {
+            isRedirect: false,
+            isTransientError: true,
+            statusCode,
+            retryAfterMs: parseRetryAfterMs(retryAfter)
+          });
+          return;
+        }
         finish(
           new FetchError(
             "UPSTREAM_HTTP_ERROR",
@@ -312,19 +340,38 @@ export async function fetchPage(inputUrl, configOverrides = {}, deps = {}) {
       remainingMs
     );
 
-    const timeLeftForRequest = deadline - Date.now();
-    if (timeLeftForRequest <= 0) {
-      throw new FetchError("UPSTREAM_TIMEOUT", "The webpage request timed out.", 504);
-    }
+    let outcome;
+    for (let attempt = 0; attempt <= MAX_TRANSIENT_RETRIES; attempt += 1) {
+      const timeLeftForRequest = deadline - Date.now();
+      if (timeLeftForRequest <= 0) {
+        throw new FetchError("UPSTREAM_TIMEOUT", "The webpage request timed out.", 504);
+      }
 
-    const outcome = await performSingleRequest({
-      url,
-      hostname,
-      addresses,
-      timeoutMs: timeLeftForRequest,
-      maxBytes: config.maxBytes,
-      requestImpl: deps.requestImpl
-    });
+      outcome = await performSingleRequest({
+        url,
+        hostname,
+        addresses,
+        timeoutMs: timeLeftForRequest,
+        maxBytes: config.maxBytes,
+        requestImpl: deps.requestImpl
+      });
+
+      if (!outcome.isTransientError) {
+        break;
+      }
+
+      const canRetry =
+        attempt < MAX_TRANSIENT_RETRIES &&
+        Date.now() + outcome.retryAfterMs < deadline;
+      if (!canRetry) {
+        throw new FetchError(
+          "UPSTREAM_HTTP_ERROR",
+          `The webpage server returned HTTP ${outcome.statusCode}.`,
+          502
+        );
+      }
+      await new Promise((resolve) => setTimeout(resolve, outcome.retryAfterMs));
+    }
 
     if (outcome.isRedirect) {
       if (redirectCount === config.maxRedirects) {

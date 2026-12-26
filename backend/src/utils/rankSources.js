@@ -43,6 +43,24 @@ function addFieldTokens(freqMap, text, weight) {
   return tokens.length * weight;
 }
 
+const PRIMARY_HOST_RE =
+  /\.(gov|edu|int)$|\.ac\.[a-z]{2,}$|(?:^|\.)(?:sec\.gov|ietf\.org|rfc-editor\.org|w3\.org|iana\.org|courtlistener\.com|supremecourt\.gov)$/i;
+const PRIMARY_PATH_RE = /\/(?:docs|documentation|api|spec|reference|edgar|archives|recall|advisories?|security|rfc)\b/i;
+const UNTRUSTED_PATH_RE = /\/(?:reviews?|comments?|forum|forums|discuss|community|threads?)\b/i;
+const MEASUREMENT_TERMS = [
+  "benchmark",
+  "measured",
+  "measurement",
+  "latency",
+  "p95",
+  "p99",
+  "throughput",
+  "methodology",
+  "reproducible",
+  "experiment"
+];
+const LISTICLE_TITLE_RE = /^\s*(?:top\s+\d+|\d+\s+best\b|best\s+\d+\b|list\s+of\b)/i;
+
 function computeTrustScore(candidate, matchedCount) {
   let trust = 0.5;
   if (candidate.isBenchmarkSource) trust += 0.15;
@@ -52,8 +70,10 @@ function computeTrustScore(candidate, matchedCount) {
     if (parsed.protocol === "https:") trust += 0.1;
     const host = parsed.hostname.toLowerCase();
     const path = parsed.pathname.toLowerCase();
-    if (/\.(gov|edu)$|\.ac\.[a-z]{2,}$/.test(host) || /\/(docs|documentation|api|spec|reference|sec)\b/.test(path)) {
+    if (PRIMARY_HOST_RE.test(host) || PRIMARY_PATH_RE.test(path)) {
       trust += 0.1;
+    } else if (UNTRUSTED_PATH_RE.test(path)) {
+      trust -= 0.1;
     }
   } catch {
     // Keep base trust
@@ -63,6 +83,28 @@ function computeTrustScore(candidate, matchedCount) {
   if (matchedCount > 0) trust += 0.05;
 
   return Math.min(0.95, Math.max(0.1, Number(trust.toFixed(2))));
+}
+
+function computeAuthorityBonus(candidate, docFreq) {
+  let bonus = 0;
+  try {
+    const parsed = new URL(candidate.url);
+    const host = parsed.hostname.toLowerCase();
+    const path = parsed.pathname.toLowerCase();
+    if (PRIMARY_HOST_RE.test(host)) bonus += 0.5;
+    if (PRIMARY_PATH_RE.test(path)) bonus += 0.25;
+    if (UNTRUSTED_PATH_RE.test(path)) bonus -= 0.35;
+  } catch {
+    // No URL bonus
+  }
+
+  if (MEASUREMENT_TERMS.some((term) => docFreq.has(term))) {
+    bonus += 0.45;
+  }
+  if (LISTICLE_TITLE_RE.test(candidate.title || "")) {
+    bonus -= 0.3;
+  }
+  return bonus;
 }
 
 function buildWhyExplanation(candidate, matchedTerms, roleCategory, freshnessStatus) {
@@ -186,7 +228,8 @@ export function rankSources(candidates, options = {}) {
       }
     }
 
-    const totalScore = bm25 + overlapBonus + roleBonus + freshnessBonus;
+    const authorityBonus = matchedTerms.length > 0 ? computeAuthorityBonus(candidate, doc.freq) : 0;
+    const totalScore = bm25 + overlapBonus + roleBonus + freshnessBonus + authorityBonus;
     const trust = computeTrustScore(candidate, matchedTerms.length);
     const why = buildWhyExplanation(candidate, matchedTerms, roleCategory, freshnessStatus);
 

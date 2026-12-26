@@ -5,8 +5,24 @@ const DEFAULT_BM25_OPTIONS = {
   b: 0.75
 };
 
+const QUOTED_PHRASE_RE = /"([^"]{2,120})"/g;
+const NUMERIC_OR_SECTION_RE = /^\d+(?:\.\d+)*$/;
+const REVIEW_HEADING_RE = /\b(?:reviews?|comments?|customer feedback|user feedback|replies)\b/i;
+
+function extractQuotedPhrases(query) {
+  if (typeof query !== "string" || !query.includes('"')) return [];
+  const phrases = [];
+  for (const match of query.matchAll(QUOTED_PHRASE_RE)) {
+    const phrase = match[1].trim().toLowerCase();
+    if (phrase) phrases.push(phrase);
+  }
+  return Array.from(new Set(phrases));
+}
+
 /**
  * Ranks an array of slices against a query using weighted BM25 without mutating inputs.
+ * Applies modest exact-phrase and numeric/section bonuses while keeping review slices
+ * accessible (slightly down-ranked when official sections also match).
  * Ties break deterministically by originalPosition ascending.
  */
 export function rankSlices(query, slices, options = {}) {
@@ -16,7 +32,9 @@ export function rankSlices(query, slices, options = {}) {
 
   const k1 = options.k1 ?? DEFAULT_BM25_OPTIONS.k1;
   const b = options.b ?? DEFAULT_BM25_OPTIONS.b;
-  const queryTerms = Array.from(new Set(tokenizeText(typeof query === "string" ? query : "")));
+  const queryText = typeof query === "string" ? query : "";
+  const queryTerms = Array.from(new Set(tokenizeText(queryText)));
+  const quotedPhrases = extractQuotedPhrases(queryText);
 
   if (queryTerms.length === 0) {
     return slices.map((slice, originalPosition) => ({
@@ -43,10 +61,13 @@ export function rankSlices(query, slices, options = {}) {
     docFrequencies.set(term, df);
   }
 
+  const queryWantsReviews = REVIEW_HEADING_RE.test(queryText);
+
   const scored = slices.map((slice, originalPosition) => {
     const doc = searchDocs[originalPosition];
     const matchedTerms = [];
     let score = 0;
+    let numericMatchBonus = 0;
 
     for (const term of queryTerms) {
       const tf = doc.frequencies.get(term) || 0;
@@ -57,6 +78,27 @@ export function rankSlices(query, slices, options = {}) {
       const idf = Math.log(1 + (totalDocs - df + 0.5) / (df + 0.5));
       const norm = tf + k1 * (1 - b + b * (doc.length / (avgDocLength || 1)));
       score += (idf * tf * (k1 + 1)) / norm;
+
+      if (NUMERIC_OR_SECTION_RE.test(term)) {
+        numericMatchBonus += 0.35;
+      }
+    }
+
+    if (matchedTerms.length > 0) {
+      score += numericMatchBonus;
+
+      if (quotedPhrases.length > 0) {
+        const lowerCombined = `${slice.heading || ""}\n${slice.content || ""}`.toLowerCase();
+        for (const phrase of quotedPhrases) {
+          if (lowerCombined.includes(phrase)) {
+            score += 1.5;
+          }
+        }
+      }
+
+      if (!queryWantsReviews && REVIEW_HEADING_RE.test(slice.heading || "")) {
+        score -= 0.4;
+      }
     }
 
     return {
