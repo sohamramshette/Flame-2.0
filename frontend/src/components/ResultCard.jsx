@@ -1,17 +1,21 @@
 export default function ResultCard({ slice, active, disabled, onOpen }) {
+  const kindLabel = (slice.kind || "section").toUpperCase();
+
   return (
     <article className={`result-card${active ? " is-active" : ""}`}>
       <div className="result-card-top">
-        <span className="result-type">{slice.content_type === "table" ? "TABLE" : "SECTION"}</span>
-        <span className="relevance-score">BM25 {slice.relevance_score}</span>
+        <span className={`result-type result-type-${slice.kind || "section"}`}>{kindLabel}</span>
+        <span className="token-pill">{slice.tokens.toLocaleString()} tokens</span>
       </div>
-      {slice.parent_headings.length > 0 && (
-        <p className="parent-heading">{slice.parent_headings.join(" / ")}</p>
-      )}
-      <h3>{slice.heading}</h3>
-      <p className="result-reason">{slice.reason}</p>
-      <button className="text-button" onClick={onOpen} disabled={disabled}>
-        {active ? "Opened" : "Open this section"} <span aria-hidden="true">→</span>
+      <h3 className="result-title">{slice.title}</h3>
+      <p className="slice-id-label">ID: <code>{slice.slice_id}</code></p>
+      <button
+        type="button"
+        className="text-button"
+        onClick={onOpen}
+        disabled={disabled}
+      >
+        {active ? "Selected" : "Open slice"} <span aria-hidden="true">→</span>
       </button>
     </article>
   );

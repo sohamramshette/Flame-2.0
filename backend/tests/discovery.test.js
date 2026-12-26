@@ -313,3 +313,98 @@ test("discoverSources drops lowest-ranked results when shortening why is not eno
     assert.ok(r.why.length <= 80);
   }
 });
+
+test("extractSearchCandidates falls back to <main> links when no result containers exist and filters unsafe/duplicate URLs", () => {
+  const html = `
+    <!doctype html>
+    <html>
+      <body>
+        <nav><a href="/nav-ignored">Nav</a></nav>
+        <main>
+          <section class="plain-block">
+            <p><a href="/docs/overview">Overview Guide</a> — Summary of overview</p>
+            <p><a href="/docs/overview#top">Duplicate Overview</a></p>
+            <p><a href="http://127.0.0.1/admin">Local Admin</a></p>
+            <p><a href="javascript:alert(1)">JS Link</a></p>
+            <p><a href="https://user:pass@example.com/private">Creds Link</a></p>
+          </section>
+        </main>
+        <footer><a href="/footer-ignored">Footer</a></footer>
+      </body>
+    </html>
+  `;
+
+  const candidates = extractSearchCandidates(html, "https://bench.example.org/search?token=abc");
+  assert.equal(candidates.length, 1);
+  assert.equal(candidates[0].url, "https://bench.example.org/docs/overview");
+  assert.equal(candidates[0].title, "Overview Guide");
+});
+
+test("extractSearchCandidates falls back to <body> links when <main> is absent and resolves relative links", () => {
+  const html = `
+    <!doctype html>
+    <html>
+      <body>
+        <div class="plain-links">
+          <p><a href="docs/guide">Relative Child Guide</a></p>
+          <p><a href="../faq">Parent FAQ</a></p>
+          <p><a href="docs/guide#section">Duplicate Relative Guide</a></p>
+          <p><a href="http://169.254.169.254/latest/meta-data/">Metadata IP</a></p>
+        </div>
+      </body>
+    </html>
+  `;
+
+  const candidates = extractSearchCandidates(
+    html,
+    "https://bench.example.org/search/v1/page?token=abc"
+  );
+
+  assert.equal(candidates.length, 2);
+  assert.equal(candidates[0].url, "https://bench.example.org/search/v1/docs/guide");
+  assert.equal(candidates[1].url, "https://bench.example.org/search/faq");
+});
+
+test("buildSearchTargetUrl preserves existing q or query parameters without duplicating or overwriting", () => {
+  const withQ = buildSearchTargetUrl(
+    "https://bench.example.org/search?token=secret123&q=existing+term",
+    "new query"
+  );
+  const parsedQ = new URL(withQ);
+  assert.deepEqual(parsedQ.searchParams.getAll("q"), ["existing term"]);
+  assert.equal(parsedQ.searchParams.has("query"), false);
+  assert.equal(parsedQ.searchParams.get("token"), "secret123");
+
+  const withQuery = buildSearchTargetUrl(
+    "https://bench.example.org/search?token=secret123&query=already+set",
+    "new query"
+  );
+  const parsedQuery = new URL(withQuery);
+  assert.deepEqual(parsedQuery.searchParams.getAll("query"), ["already set"]);
+  assert.equal(parsedQuery.searchParams.has("q"), false);
+  assert.equal(parsedQuery.searchParams.get("token"), "secret123");
+});
+
+test("extractSearchCandidates handles empty HTML, no valid links, and malformed links safely", () => {
+  assert.deepEqual(extractSearchCandidates("", "https://bench.example.org/search"), []);
+  assert.deepEqual(extractSearchCandidates("   ", "https://bench.example.org/search"), []);
+  assert.deepEqual(extractSearchCandidates(null, "https://bench.example.org/search"), []);
+
+  const malformedHtml = `
+    <!doctype html>
+    <html>
+      <body>
+        <main>
+          <p><a href="http://[invalid-url">Malformed IPv6</a></p>
+          <p><a href="">Empty Href</a></p>
+          <p><a href="#only-fragment">Fragment Only</a></p>
+          <p><a href="mailto:help@example.org">Email Link</a></p>
+        </main>
+      </body>
+    </html>
+  `;
+  assert.deepEqual(
+    extractSearchCandidates(malformedHtml, "https://bench.example.org/search"),
+    []
+  );
+});

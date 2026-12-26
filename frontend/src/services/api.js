@@ -1,8 +1,8 @@
 import axios from "axios";
 
-const OFFICIAL_CONTRACT = "agent-search/1";
+const CONTRACT_VERSION = "agent-search/1";
 
-const healthClient = axios.create({
+const apiClient = axios.create({
   baseURL: "/api",
   headers: {
     "Content-Type": "application/json"
@@ -11,115 +11,91 @@ const healthClient = axios.create({
 });
 
 const contractClient = axios.create({
-  baseURL: "/",
+  baseURL: "",
   headers: {
     "Content-Type": "application/json"
   },
-  timeout: 15000
+  timeout: 20000
 });
 
-/**
- * Normalizes Axios / backend contract errors into { code, message }.
- */
-export function normalizeApiError(error) {
-  if (error?.response?.data?.error && typeof error.response.data.error === "object") {
-    const apiError = error.response.data.error;
-    return {
-      code: String(apiError.code || "internal"),
-      message: String(apiError.message || "Request failed.")
-    };
+function formatApiError(error, fallbackMessage) {
+  if (error.response) {
+    const apiMessage =
+      error.response.data?.error?.message ||
+      error.response.data?.message ||
+      `Request failed with status ${error.response.status}.`;
+    const err = new Error(apiMessage);
+    err.code = error.response.data?.error?.code || "http_error";
+    err.status = error.response.status;
+    return err;
   }
-
-  if (error?.response) {
-    return {
-      code: "internal",
-      message:
-        error.response.data?.message ||
-        `Server responded with HTTP ${error.response.status}.`
-    };
+  if (error.code === "ECONNABORTED") {
+    return new Error("Request timed out while waiting for the SmartSlice backend.");
   }
-
-  if (error?.code === "ECONNABORTED") {
-    return {
-      code: "timeout",
-      message: "The request timed out. Ensure the target page is reachable and try again."
-    };
+  if (error.request) {
+    return new Error("Unable to reach the backend at 127.0.0.1:8787. Ensure the Express server is running.");
   }
-
-  if (error?.request) {
-    return {
-      code: "network",
-      message:
-        "Unable to reach the backend on port 8787. Start the Express server and try again."
-    };
-  }
-
-  return {
-    code: "client",
-    message: error?.message || "An unexpected error occurred."
-  };
+  return new Error(error.message || fallbackMessage);
 }
 
 export async function checkBackendHealth() {
-  try {
-    const response = await healthClient.get("/health");
-    return response.data;
-  } catch (error) {
-    throw normalizeApiError(error);
-  }
+  const response = await apiClient.get("/health");
+  return response.data;
 }
 
-export async function findSources({ query, role = null, freshness = null, searchUrl = "" }) {
-  const trimmedQuery = String(query || "").trim();
+export async function findSources({ query, role = null, freshness = null, sourceUrl = "" }) {
   const payload = {
-    contract: OFFICIAL_CONTRACT,
-    query: trimmedQuery,
-    role: role && String(role).trim() ? String(role).trim() : null,
-    freshness:
-      freshness && Number.isInteger(freshness.max_age_days) && freshness.max_age_days > 0
-        ? { max_age_days: freshness.max_age_days }
-        : null
+    contract: CONTRACT_VERSION,
+    query,
+    role: role || null,
+    freshness: freshness || null
   };
 
-  const trimmedSearchUrl = String(searchUrl || "").trim();
-  if (trimmedSearchUrl) {
-    payload.source = { search_url: trimmedSearchUrl };
+  if (sourceUrl && sourceUrl.trim()) {
+    payload.source = { search_url: sourceUrl.trim() };
   }
 
   try {
     const response = await contractClient.post("/find", payload);
-    return response.data;
+    return {
+      results: Array.isArray(response.data?.results) ? response.data.results : []
+    };
   } catch (error) {
-    throw normalizeApiError(error);
+    throw formatApiError(error, "Failed to search for sources.");
   }
 }
 
 export async function inspectPage({ url, query }) {
-  const payload = {
-    contract: OFFICIAL_CONTRACT,
-    url: String(url || "").trim(),
-    query: String(query || "")
-  };
-
   try {
-    const response = await contractClient.post("/inspect", payload);
-    return response.data;
+    const response = await contractClient.post("/inspect", {
+      contract: CONTRACT_VERSION,
+      url,
+      query
+    });
+    return {
+      outline: Array.isArray(response.data?.outline) ? response.data.outline : [],
+      warnings: Array.isArray(response.data?.warnings) ? response.data.warnings : []
+    };
   } catch (error) {
-    throw normalizeApiError(error);
+    throw formatApiError(error, "Failed to inspect the selected webpage.");
   }
 }
 
 export async function openSlice({ url, slice_id }) {
-  const payload = {
-    contract: OFFICIAL_CONTRACT,
-    url: String(url || "").trim(),
-    slice_id: String(slice_id || "").trim()
-  };
-
   try {
-    const response = await contractClient.post("/open", payload);
-    return response.data;
+    const response = await contractClient.post("/open", {
+      contract: CONTRACT_VERSION,
+      url,
+      slice_id
+    });
+    return {
+      slice_id: response.data?.slice_id || slice_id,
+      kind: response.data?.kind || "section",
+      content: typeof response.data?.content === "string" ? response.data.content : "",
+      date: response.data?.date ?? null,
+      warnings: Array.isArray(response.data?.warnings) ? response.data.warnings : []
+    };
   } catch (error) {
-    throw normalizeApiError(error);
+    throw formatApiError(error, "Failed to open the selected slice.");
   }
 }
