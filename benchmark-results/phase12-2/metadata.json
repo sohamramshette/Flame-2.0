@@ -1,0 +1,34 @@
+{
+  "phase": "12.2",
+  "baselineCommit": "b4bbb2f",
+  "executed": true,
+  "runId": "ab5af0a6-8715-45b6-a195-2ee71703bdbf",
+  "mode": "practice",
+  "duration": "3m4s",
+  "solved": 7,
+  "total": 55,
+  "rolledBack": true,
+  "requests": {
+    "total": 574,
+    "find": 86,
+    "inspect": 250,
+    "open": 238
+  },
+  "inspectFetch200": 217,
+  "inspectErrors": 18,
+  "openSliceTokens": {
+    "median": 313,
+    "average": 383.32
+  },
+  "avgLatencyMs": {
+    "overall": 972.53,
+    "find": 4082.76,
+    "inspect": 826.36,
+    "open": 2.21
+  },
+  "errorsByCategory": {
+    "upstream_http_error": 11,
+    "unsupported_content_type": 6,
+    "dns_resolution_failed": 1
+  }
+}
