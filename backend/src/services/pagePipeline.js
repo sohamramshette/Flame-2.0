@@ -14,7 +14,8 @@ import { emitDiagnostic } from "../utils/diagnostics.js";
 export async function processPage(url, options = {}, deps = {}) {
   const startedAt = performance.now();
   const fetchFn = deps.fetchPage || fetchPage;
-  const cache = options.bypassCache ? null : (deps.cache || defaultPageCache);
+  const hasAccountAuth = Boolean(options.account?.cookie && options.account.cookie.trim());
+  const cache = (options.bypassCache || hasAccountAuth) ? null : (deps.cache || defaultPageCache);
   let cacheHit = Boolean(cache);
   let fetchStatus = null;
   let fetchDurationMs = null;
@@ -28,7 +29,12 @@ export async function processPage(url, options = {}, deps = {}) {
     };
     const fetchStartedAt = performance.now();
     const allowPdf = process.env.SMARTSLICE_ENABLE_PDF === "true";
-    const fetched = await fetchFn(url, { ...(options.fetchConfig || {}), allowPdf }, fetchDeps);
+    const cookieHeader = hasAccountAuth ? options.account.cookie.trim() : undefined;
+    const fetched = await fetchFn(
+      url,
+      { ...(options.fetchConfig || {}), allowPdf, ...(cookieHeader ? { cookieHeader } : {}) },
+      fetchDeps
+    );
     fetchDurationMs = Math.round(performance.now() - fetchStartedAt);
     fetchStatus = fetched.statusCode ?? null;
 

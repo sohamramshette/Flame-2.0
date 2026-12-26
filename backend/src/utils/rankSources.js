@@ -81,6 +81,7 @@ function addFieldTokens(freqMap, text, weight) {
 
 const PRIMARY_HOST_RE =
   /\.(gov|edu|int)$|\.ac\.[a-z]{2,}$|(?:^|\.)(?:sec\.gov|ietf\.org|rfc-editor\.org|w3\.org|iana\.org|courtlistener\.com|supremecourt\.gov|justia\.com|law\.cornell\.edu|oyez\.org|peps\.python\.org|docs\.python\.org|aclanthology\.org|nasa\.gov|nobelprize\.org|developer\.mozilla\.org|developers\.cloudflare\.com|wikipedia\.org|go\.dev|golang\.org|ruby-lang\.org|sqlite\.org|postgresql\.org|statcan\.gc\.ca|britannica\.com|thecanadianencyclopedia\.ca|olympics\.com|docs\.aws\.amazon\.com|aws\.amazon\.com|cloud\.google\.com|learn\.microsoft\.com|nodejs\.org|rust-lang\.org|ecma-international\.org|unicode\.org|arxiv\.org|pypi\.org|npmjs\.com)$/i;
+const NON_EN_WIKI_HOST_RE = /^(?!en\.)[a-z]{2,3}\.wikipedia\.org$/i;
 const PERSONAL_MIRROR_HOST_RE = /\.(?:vercel\.app|wordpress\.com|blogspot\.com|github\.io)$/i;
 const PRIMARY_PATH_RE = /\/(?:docs|documentation|api|spec|reference|edgar|archives|recall|advisories?|security|rfc|financials?|investors?|annual-report|releaselog|releases)\b/i;
 const IR_SUBDOMAIN_RE = /^(?:ir|investors?|investor)\./i;
@@ -133,7 +134,9 @@ function computeAuthorityBonus(candidate, docFreq, queryText = "") {
     const parsed = new URL(candidate.url);
     const host = parsed.hostname.toLowerCase();
     const path = parsed.pathname.toLowerCase();
-    if (PRIMARY_HOST_RE.test(host) || IR_SUBDOMAIN_RE.test(host)) bonus += 1.6;
+    if (NON_EN_WIKI_HOST_RE.test(host) && /^[\x20-\x7E]+$/.test(String(queryText))) {
+      bonus -= 3.5;
+    } else if (PRIMARY_HOST_RE.test(host) || IR_SUBDOMAIN_RE.test(host)) bonus += 1.6;
     if (PRIMARY_PATH_RE.test(path)) bonus += 0.4;
     if (SOCIAL_VIDEO_HOST_RE.test(host)) {
       const qLower = String(queryText).toLowerCase();
@@ -263,7 +266,13 @@ export function rankSources(candidates, options = {}) {
       for (const sig of signals) {
         if (doc.freq.has(sig)) roleMatches += 1;
       }
-      roleBonus = Math.min(2.0, roleMatches * 0.6);
+      roleBonus = Math.min(4.5, roleMatches * 1.4);
+      try {
+        const pathname = new URL(candidate.url).pathname.toLowerCase();
+        if (signals.some((sig) => pathname.includes(sig))) {
+          roleBonus += 2.0;
+        }
+      } catch {}
     }
 
     let freshnessBonus = 0;

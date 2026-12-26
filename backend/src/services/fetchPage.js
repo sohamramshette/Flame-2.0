@@ -136,7 +136,7 @@ function createDecompressor(encoding) {
   throw new FetchError("UNSUPPORTED_CONTENT_TYPE", "Unsupported response encoding.", 415);
 }
 
-function performSingleRequest({ url, hostname, addresses, timeoutMs, maxBytes, requestImpl, allowPdf = false }) {
+function performSingleRequest({ url, hostname, addresses, timeoutMs, maxBytes, requestImpl, allowPdf = false, cookieHeader = null }) {
   return new Promise((resolve, reject) => {
     const lookup = createPinnedLookup(addresses);
     const transport = requestImpl || (url.protocol === "https:" ? https.request : http.request);
@@ -185,7 +185,8 @@ function performSingleRequest({ url, hostname, addresses, timeoutMs, maxBytes, r
         Host: url.host,
         Accept: "text/html, application/xhtml+xml;q=0.9",
         "Accept-Encoding": "identity",
-        "User-Agent": getUserAgent()
+        "User-Agent": getUserAgent(),
+        ...(cookieHeader ? { Cookie: cookieHeader } : {})
       }
     };
 
@@ -412,6 +413,13 @@ async function fetchPageInternal(inputUrl, configOverrides = {}, deps = {}) {
         throw new FetchError("UPSTREAM_TIMEOUT", "The webpage request timed out.", 504);
       }
 
+      const requestedOrigin = new URL(inputUrl).origin;
+      const cookieForThisHop =
+        typeof configOverrides.cookieHeader === "string" &&
+        configOverrides.cookieHeader.trim() &&
+        url.origin === requestedOrigin
+          ? configOverrides.cookieHeader.trim()
+          : null;
       outcome = await performSingleRequest({
         url,
         hostname,
@@ -419,7 +427,8 @@ async function fetchPageInternal(inputUrl, configOverrides = {}, deps = {}) {
         timeoutMs: timeLeftForRequest,
         maxBytes: config.maxBytes,
         requestImpl: deps.requestImpl,
-        allowPdf: Boolean(configOverrides.allowPdf)
+        allowPdf: Boolean(configOverrides.allowPdf),
+        cookieHeader: cookieForThisHop
       });
 
       if (!outcome.isTransientError) {

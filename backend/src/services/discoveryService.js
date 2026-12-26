@@ -11,6 +11,23 @@ import { AppError } from "../utils/errors.js";
 const MAX_FIND_RESULTS = 10;
 const MAX_FIND_RESPONSE_BYTES = 65536;
 
+const ROLE_SEARCH_HINTS = {
+  finance: "pricing billing",
+  engineering: "documentation limits",
+  security: "security"
+};
+
+function enrichQueryForRole(query, role) {
+  if (typeof role !== "string" || !role.trim()) return query;
+  const r = role.trim().toLowerCase();
+  const key = /fin|bill|pric/.test(r) ? "finance" : /eng|dev|tech/.test(r) ? "engineering" : /sec|auth|priv/.test(r) ? "security" : null;
+  if (!key) return query;
+  const hint = ROLE_SEARCH_HINTS[key];
+  const qLower = query.toLowerCase();
+  if (hint.split(" ").some((w) => qLower.includes(w))) return query;
+  return `${query} ${hint}`;
+}
+
 function fitResultsWithinByteLimit(results) {
   const fitted = results.map((r) => ({ ...r }));
 
@@ -76,8 +93,9 @@ export async function discoverSources(request, deps = {}) {
         if (shouldAugment) {
           const wikiFn = deps.searchWikipedia || searchWikipedia;
           const citeFn = deps.searchPrimaryCitations || searchPrimaryCitations;
+          const tavilyQuery = enrichQueryForRole(query, role);
           const [primarySettled, wikiSettled, citeSettled] = await Promise.allSettled([
-            providerFn(query, providerDeps),
+            providerFn(tavilyQuery, providerDeps),
             wikiFn(query, { timeoutMs: 2500 }),
             citeFn(query, { timeoutMs: 2800 })
           ]);

@@ -66,8 +66,9 @@ export function createInspectController({
 
     try {
       validated = validateInspectRequest(req.body);
-      const { url, query } = validated;
+      const { url, query, account } = validated;
       const result = await processPageFn(url, {
+        ...(account ? { account } : {}),
         diagnostics: {
           requestId,
           ...(tracing ? { onTrace: (meta) => { pipelineMeta = meta; } } : {})

@@ -35,8 +35,9 @@ export function createOpenController({
 
     try {
       validated = validateOpenRequest(req.body);
-      const { url, slice_id } = validated;
+      const { url, slice_id, account } = validated;
       const result = await processPageFn(url, {
+        ...(account ? { account } : {}),
         diagnostics: { requestId }
       });
 
