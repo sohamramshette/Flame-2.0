@@ -1,0 +1,693 @@
+{
+  "summary": {
+    "label": "final",
+    "generatedAt": "2026-12-26T13:26:52.739Z",
+    "datasetSize": 20,
+    "topK": 3,
+    "answersFound": 19,
+    "failedRetrievals": 1,
+    "answerCoveragePercent": 95,
+    "relevantSlicePrecisionPercent": 62.7,
+    "mrrAtK": 0.875,
+    "duplicateSlices": 3,
+    "oversizedSlices": 0,
+    "tinySlices": 5,
+    "missingHeadingPages": 1,
+    "pagesWithPermalinkGlyphs": 0
+  },
+  "rows": [
+    {
+      "id": "q01-mdn-json",
+      "pageId": "mdn-fetch-api",
+      "question": "How do you set the HTTP method to POST when calling fetch?",
+      "answerFound": true,
+      "firstRelevantRank": 1,
+      "relevantCount": 3,
+      "selectedCount": 3,
+      "extractionMethod": "readability",
+      "totalSlices": 19,
+      "topK": [
+        {
+          "rank": 1,
+          "sliceId": "slice-f8536d543c05",
+          "heading": "Streaming the request body",
+          "tokens": 548,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "sliceId": "slice-15a957c41496",
+          "heading": "Setting the method",
+          "tokens": 77,
+          "relevant": true
+        },
+        {
+          "rank": 3,
+          "sliceId": "slice-2b28bef419f2",
+          "heading": "Setting headers",
+          "tokens": 301,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "id": "q02-mdn-content-type",
+      "pageId": "mdn-fetch-api",
+      "question": "How do you send JSON data in the body of a fetch request?",
+      "answerFound": true,
+      "firstRelevantRank": 2,
+      "relevantCount": 1,
+      "selectedCount": 3,
+      "extractionMethod": "readability",
+      "totalSlices": 19,
+      "topK": [
+        {
+          "rank": 1,
+          "sliceId": "slice-9294deefced2",
+          "heading": "Sending data in a GET request",
+          "tokens": 112,
+          "relevant": false
+        },
+        {
+          "rank": 2,
+          "sliceId": "slice-82f5718f5a96",
+          "heading": "Setting a body",
+          "tokens": 655,
+          "relevant": true
+        },
+        {
+          "rank": 3,
+          "sliceId": "slice-f8536d543c05",
+          "heading": "Streaming the request body",
+          "tokens": 548,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "q03-node-timeout",
+      "pageId": "nodejs-http-docs",
+      "question": "What does request.setTimeout do on a Node.js HTTP request?",
+      "answerFound": true,
+      "firstRelevantRank": 1,
+      "relevantCount": 2,
+      "selectedCount": 3,
+      "extractionMethod": "dom-fallback",
+      "totalSlices": 184,
+      "topK": [
+        {
+          "rank": 1,
+          "sliceId": "slice-fee31544a639",
+          "heading": "request.setTimeout(timeout[, callback])",
+          "tokens": 107,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "sliceId": "slice-431d81a7f50d",
+          "heading": "Event: 'timeout'",
+          "tokens": 45,
+          "relevant": true
+        },
+        {
+          "rank": 3,
+          "sliceId": "slice-8b1fa6cfd68c",
+          "heading": "server.setTimeout([msecs][, callback])",
+          "tokens": 163,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "q04-node-agent",
+      "pageId": "nodejs-http-docs",
+      "question": "What is the purpose of http.Agent in Node.js?",
+      "answerFound": false,
+      "firstRelevantRank": null,
+      "relevantCount": 0,
+      "selectedCount": 3,
+      "extractionMethod": "dom-fallback",
+      "totalSlices": 184,
+      "topK": [
+        {
+          "rank": 1,
+          "sliceId": "slice-00c47d63d2c6",
+          "heading": "new Agent([options])",
+          "tokens": 117,
+          "relevant": false
+        },
+        {
+          "rank": 2,
+          "sliceId": "slice-19f42b9dca6f",
+          "heading": "agent.maxSockets",
+          "tokens": 44,
+          "relevant": false
+        },
+        {
+          "rank": 3,
+          "sliceId": "slice-5248194948af",
+          "heading": "agent.maxFreeSockets",
+          "tokens": 47,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "q05-rfc-413",
+      "pageId": "rfc-9110-http",
+      "question": "What does HTTP status code 413 Content Too Large mean?",
+      "answerFound": true,
+      "firstRelevantRank": 1,
+      "relevantCount": 3,
+      "selectedCount": 3,
+      "extractionMethod": "dom-fallback",
+      "totalSlices": 304,
+      "topK": [
+        {
+          "rank": 1,
+          "sliceId": "slice-6d9e66f07805",
+          "heading": "15.5.14. 413 Content Too Large",
+          "tokens": 96,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "sliceId": "slice-291d44c53a23",
+          "heading": "18.3. Status Code Registration",
+          "tokens": 740,
+          "relevant": true
+        },
+        {
+          "rank": 3,
+          "sliceId": "slice-f640f55e324e",
+          "heading": "Index",
+          "tokens": 1262,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "id": "q06-rfc-429-or-404",
+      "pageId": "rfc-9110-http",
+      "question": "What does HTTP status code 404 Not Found indicate?",
+      "answerFound": true,
+      "firstRelevantRank": 1,
+      "relevantCount": 3,
+      "selectedCount": 3,
+      "extractionMethod": "dom-fallback",
+      "totalSlices": 304,
+      "topK": [
+        {
+          "rank": 1,
+          "sliceId": "slice-800ce9ba6a9c",
+          "heading": "15.5.5. 404 Not Found",
+          "tokens": 130,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "sliceId": "slice-a2c4adbe1864",
+          "heading": "15.5.11. 410 Gone",
+          "tokens": 219,
+          "relevant": true
+        },
+        {
+          "rank": 3,
+          "sliceId": "slice-d2067dac714a",
+          "heading": "15.5.4. 403 Forbidden",
+          "tokens": 139,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "id": "q07-wiki-429",
+      "pageId": "wiki-http-status-codes",
+      "question": "What does HTTP status code 429 Too Many Requests mean?",
+      "answerFound": true,
+      "firstRelevantRank": 1,
+      "relevantCount": 3,
+      "selectedCount": 3,
+      "extractionMethod": "dom-fallback",
+      "totalSlices": 29,
+      "topK": [
+        {
+          "rank": 1,
+          "sliceId": "slice-59245325e2cf",
+          "heading": "4xx client error",
+          "tokens": 370,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "sliceId": "slice-fe7dd744c87d",
+          "heading": "Shopify",
+          "tokens": 114,
+          "relevant": true
+        },
+        {
+          "rank": 3,
+          "sliceId": "slice-a476a5a9a97b",
+          "heading": "Twitter",
+          "tokens": 86,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "id": "q08-wiki-418",
+      "pageId": "wiki-http-status-codes",
+      "question": "What is HTTP status code 418?",
+      "answerFound": true,
+      "firstRelevantRank": 1,
+      "relevantCount": 2,
+      "selectedCount": 3,
+      "extractionMethod": "dom-fallback",
+      "totalSlices": 29,
+      "topK": [
+        {
+          "rank": 1,
+          "sliceId": "slice-fdfa042ef1e6",
+          "heading": "References",
+          "tokens": 1337,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "sliceId": "slice-e080265cb0b8",
+          "heading": "External links",
+          "tokens": 322,
+          "relevant": false
+        },
+        {
+          "rank": 3,
+          "sliceId": "slice-59245325e2cf",
+          "heading": "4xx client error",
+          "tokens": 370,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "id": "q09-py-gather",
+      "pageId": "python-asyncio-docs",
+      "question": "How does asyncio.gather handle exceptions when return_exceptions is True?",
+      "answerFound": true,
+      "firstRelevantRank": 1,
+      "relevantCount": 1,
+      "selectedCount": 3,
+      "extractionMethod": "readability",
+      "totalSlices": 25,
+      "topK": [
+        {
+          "rank": 1,
+          "sliceId": "slice-b9aef1503689",
+          "heading": "Running tasks concurrently",
+          "tokens": 719,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "sliceId": "slice-df4e1b9a39c8",
+          "heading": "Task object",
+          "tokens": 873,
+          "relevant": false
+        },
+        {
+          "rank": 3,
+          "sliceId": "slice-7159d8cd08f8",
+          "heading": "Awaitables",
+          "tokens": 487,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "q10-py-create-task",
+      "pageId": "python-asyncio-docs",
+      "question": "How do you wrap a coroutine into a Task in asyncio?",
+      "answerFound": true,
+      "firstRelevantRank": 2,
+      "relevantCount": 1,
+      "selectedCount": 3,
+      "extractionMethod": "readability",
+      "totalSlices": 25,
+      "topK": [
+        {
+          "rank": 1,
+          "sliceId": "slice-9eb599974208",
+          "heading": "Timeouts",
+          "tokens": 861,
+          "relevant": false
+        },
+        {
+          "rank": 2,
+          "sliceId": "slice-7afcee19d8b0",
+          "heading": "Creating tasks",
+          "tokens": 528,
+          "relevant": true
+        },
+        {
+          "rank": 3,
+          "sliceId": "slice-7c14bf0a220b",
+          "heading": "Sources of cancellation",
+          "tokens": 222,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "q11-sqlite-fk",
+      "pageId": "sqlite-faq",
+      "question": "Does SQLite support foreign key constraints?",
+      "answerFound": true,
+      "firstRelevantRank": 1,
+      "relevantCount": 2,
+      "selectedCount": 3,
+      "extractionMethod": "readability",
+      "totalSlices": 8,
+      "topK": [
+        {
+          "rank": 1,
+          "sliceId": "slice-d0a11e2fde2c",
+          "heading": "SQLite Frequently Asked Questions",
+          "tokens": 843,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "sliceId": "slice-75eb3092380e",
+          "heading": "SQLite Frequently Asked Questions",
+          "tokens": 906,
+          "relevant": true
+        },
+        {
+          "rank": 3,
+          "sliceId": "slice-103199aec05b",
+          "heading": "SQLite Frequently Asked Questions",
+          "tokens": 892,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "q12-sqlite-thread",
+      "pageId": "sqlite-faq",
+      "question": "Is SQLite threadsafe?",
+      "answerFound": true,
+      "firstRelevantRank": 1,
+      "relevantCount": 2,
+      "selectedCount": 3,
+      "extractionMethod": "readability",
+      "totalSlices": 8,
+      "topK": [
+        {
+          "rank": 1,
+          "sliceId": "slice-1d6157d890f6",
+          "heading": "SQLite Frequently Asked Questions",
+          "tokens": 860,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "sliceId": "slice-75eb3092380e",
+          "heading": "SQLite Frequently Asked Questions",
+          "tokens": 906,
+          "relevant": true
+        },
+        {
+          "rank": 3,
+          "sliceId": "slice-3775d5f072e0",
+          "heading": "SQLite Frequently Asked Questions",
+          "tokens": 631,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "q13-cf-memory",
+      "pageId": "cloudflare-workers-limits",
+      "question": "What is the memory limit for a Cloudflare Worker isolate?",
+      "answerFound": true,
+      "firstRelevantRank": 1,
+      "relevantCount": 1,
+      "selectedCount": 3,
+      "extractionMethod": "dom-fallback",
+      "totalSlices": 30,
+      "topK": [
+        {
+          "rank": 1,
+          "sliceId": "slice-6949ffd7e814",
+          "heading": "Memory",
+          "tokens": 102,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "sliceId": "slice-73dd293c44c7",
+          "heading": "Error: exceeded memory limit",
+          "tokens": 256,
+          "relevant": false
+        },
+        {
+          "rank": 3,
+          "sliceId": "slice-23f7b6fc016f",
+          "heading": "CPU time",
+          "tokens": 282,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "q14-cf-cpu",
+      "pageId": "cloudflare-workers-limits",
+      "question": "What is the CPU time limit for Cloudflare Workers?",
+      "answerFound": true,
+      "firstRelevantRank": 1,
+      "relevantCount": 3,
+      "selectedCount": 3,
+      "extractionMethod": "dom-fallback",
+      "totalSlices": 30,
+      "topK": [
+        {
+          "rank": 1,
+          "sliceId": "slice-3a8b47866f3c",
+          "heading": "Increasing the CPU time limit",
+          "tokens": 150,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "sliceId": "slice-4321f8703eaf",
+          "heading": "Error: exceeded CPU time limit",
+          "tokens": 205,
+          "relevant": true
+        },
+        {
+          "rank": 3,
+          "sliceId": "slice-23f7b6fc016f",
+          "heading": "CPU time",
+          "tokens": 282,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "id": "q15-go-errors",
+      "pageId": "go-effective-go",
+      "question": "How does Go handle errors using the error interface?",
+      "answerFound": true,
+      "firstRelevantRank": 1,
+      "relevantCount": 2,
+      "selectedCount": 3,
+      "extractionMethod": "readability",
+      "totalSlices": 58,
+      "topK": [
+        {
+          "rank": 1,
+          "sliceId": "slice-677c83200608",
+          "heading": "Recover",
+          "tokens": 843,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "sliceId": "slice-cb8c2f0b0ffd",
+          "heading": "Errors",
+          "tokens": 599,
+          "relevant": true
+        },
+        {
+          "rank": 3,
+          "sliceId": "slice-5017799d4d17",
+          "heading": "Recover",
+          "tokens": 151,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "q16-go-defer",
+      "pageId": "go-effective-go",
+      "question": "How does the defer statement work in Go?",
+      "answerFound": true,
+      "firstRelevantRank": 1,
+      "relevantCount": 2,
+      "selectedCount": 3,
+      "extractionMethod": "readability",
+      "totalSlices": 58,
+      "topK": [
+        {
+          "rank": 1,
+          "sliceId": "slice-8861f0b047f7",
+          "heading": "Defer",
+          "tokens": 735,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "sliceId": "slice-677c83200608",
+          "heading": "Recover",
+          "tokens": 843,
+          "relevant": true
+        },
+        {
+          "rank": 3,
+          "sliceId": "slice-46f6ebe0d2e6",
+          "heading": "Allocation with new",
+          "tokens": 393,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "q17-express-router",
+      "pageId": "express-routing",
+      "question": "How do you use express.Router to create modular route handlers?",
+      "answerFound": true,
+      "firstRelevantRank": 1,
+      "relevantCount": 1,
+      "selectedCount": 3,
+      "extractionMethod": "readability",
+      "totalSlices": 18,
+      "topK": [
+        {
+          "rank": 1,
+          "sliceId": "slice-a8e07577f984",
+          "heading": "express.Router",
+          "tokens": 321,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "sliceId": "slice-cdf1b92ead4e",
+          "heading": "app.route()",
+          "tokens": 139,
+          "relevant": false
+        },
+        {
+          "rank": 3,
+          "sliceId": "slice-3ec1c84c13ec",
+          "heading": "Route handlers",
+          "tokens": 576,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "q18-bash-z",
+      "pageId": "gnu-bash-ref",
+      "question": "What does the -z conditional expression test in Bash?",
+      "answerFound": true,
+      "firstRelevantRank": 1,
+      "relevantCount": 1,
+      "selectedCount": 2,
+      "extractionMethod": "readability",
+      "totalSlices": 2,
+      "topK": [
+        {
+          "rank": 1,
+          "sliceId": "slice-ae92328d17c4",
+          "heading": "6.4 Bash Conditional Expressions",
+          "tokens": 913,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "sliceId": "slice-0629a373cebf",
+          "heading": "6.4 Bash Conditional Expressions",
+          "tokens": 188,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "q19-owasp-dns",
+      "pageId": "owasp-ssrf",
+      "question": "How can DNS rebinding affect SSRF defenses?",
+      "answerFound": true,
+      "firstRelevantRank": 2,
+      "relevantCount": 2,
+      "selectedCount": 3,
+      "extractionMethod": "readability",
+      "totalSlices": 24,
+      "topK": [
+        {
+          "rank": 1,
+          "sliceId": "slice-7cfb145e8a1e",
+          "heading": "Cases",
+          "tokens": 81,
+          "relevant": false
+        },
+        {
+          "rank": 2,
+          "sliceId": "slice-2e2a084bf7b0",
+          "heading": "Domain name",
+          "tokens": 882,
+          "relevant": true
+        },
+        {
+          "rank": 3,
+          "sliceId": "slice-610711e23b88",
+          "heading": "Application layer",
+          "tokens": 585,
+          "relevant": true
+        }
+      ]
+    },
+    {
+      "id": "q20-w3c-scope",
+      "pageId": "w3c-html-table",
+      "question": "When should you use the scope attribute on HTML table headers?",
+      "answerFound": true,
+      "firstRelevantRank": 1,
+      "relevantCount": 2,
+      "selectedCount": 3,
+      "extractionMethod": "dom-fallback",
+      "totalSlices": 4,
+      "topK": [
+        {
+          "rank": 1,
+          "sliceId": "slice-816e5eb4027e",
+          "heading": "Tables with One Header",
+          "tokens": 41,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "sliceId": "slice-74ec47b34850",
+          "heading": "Table with ambiguous data",
+          "tokens": 289,
+          "relevant": true
+        },
+        {
+          "rank": 3,
+          "sliceId": "slice-35aa0ca572b7",
+          "heading": "Table with header cells in the first column only",
+          "tokens": 250,
+          "relevant": false
+        }
+      ]
+    }
+  ]
+}

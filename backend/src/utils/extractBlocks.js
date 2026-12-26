@@ -111,6 +111,14 @@ function parseTableElement($, tableEl, baseUrl) {
   };
 }
 
+function cleanHeadingPermalinks(text) {
+  return text
+    .replace(/\s*¶+\s*$/g, "")
+    .replace(/(?<=\S{2})#$/g, (match) => (/^(?:C|F)#$/i.test(text.trim()) ? match : ""))
+    .replace(/\s+#+$/g, "")
+    .trim();
+}
+
 function hasBlockDescendants($, el) {
   return $(el).find("h1, h2, h3, h4, h5, h6, p, ul, ol, table, blockquote, pre").length > 0;
 }
@@ -142,7 +150,7 @@ export function extractBlocks(contentHtml, finalUrl) {
 
       const headingMatch = tag.match(HEADING_RE);
       if (headingMatch) {
-        const text = normalizeWhitespace($el.text());
+        const text = cleanHeadingPermalinks(normalizeWhitespace($el.text()));
         if (text) {
           pushBlock({
             type: "heading",

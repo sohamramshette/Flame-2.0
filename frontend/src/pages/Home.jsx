@@ -1,213 +1,348 @@
 import { useState } from "react";
-import { findPages, inspectPage, openSlice } from "../services/api.js";
+import { findSources, inspectPage, openSlice } from "../services/api.js";
+import { calculateOutlineTokenStats } from "../utils/tokenStats.js";
+import SearchForm from "../components/SearchForm.jsx";
+import SourceCard from "../components/SourceCard.jsx";
+import SliceCard from "../components/SliceCard.jsx";
 import ContentPreview from "../components/ContentPreview.jsx";
-import QueryInput from "../components/QueryInput.jsx";
-import ResultCard from "../components/ResultCard.jsx";
 import TokenStats from "../components/TokenStats.jsx";
-import URLInput from "../components/URLInput.jsx";
+import LoadingState from "../components/LoadingState.jsx";
+import ErrorMessage from "../components/ErrorMessage.jsx";
 
 export default function Home() {
-  const [url, setUrl] = useState("");
   const [query, setQuery] = useState("");
-  const [candidateUrls, setCandidateUrls] = useState("");
-  const [role, setRole] = useState("technical");
-  const [freshness, setFreshness] = useState("any");
-  const [findResults, setFindResults] = useState([]);
-  const [findWarnings, setFindWarnings] = useState([]);
-  const [inspection, setInspection] = useState(null);
-  const [opened, setOpened] = useState(null);
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState("");
+  const [url, setUrl] = useState("");
+  const [role, setRole] = useState("");
+  const [freshnessDays, setFreshnessDays] = useState("");
+  const [searchUrl, setSearchUrl] = useState("");
 
-  async function run(action, task) {
-    setBusy(action);
-    setError("");
+  const [sources, setSources] = useState([]);
+  const [hasSearched, setHasSearched] = useState(false);
+  const [selectedUrl, setSelectedUrl] = useState("");
+
+  const [outline, setOutline] = useState([]);
+  const [inspectWarnings, setInspectWarnings] = useState([]);
+  const [hasInspected, setHasInspected] = useState(false);
+
+  const [selectedSlice, setSelectedSlice] = useState(null);
+  const [opened, setOpened] = useState(null);
+
+  const [busy, setBusy] = useState("");
+  const [error, setError] = useState(null);
+  const [successNote, setSuccessNote] = useState("");
+
+  const tokenStats = selectedSlice
+    ? calculateOutlineTokenStats(outline, selectedSlice)
+    : null;
+
+  async function handleFind() {
+    if (busy) return;
+    setBusy("find");
+    setError(null);
+    setSuccessNote("");
+    // Clear downstream stale state on new search
+    setSources([]);
+    setSelectedUrl("");
+    setOutline([]);
+    setInspectWarnings([]);
+    setHasInspected(false);
+    setSelectedSlice(null);
+    setOpened(null);
+
     try {
-      await task();
-    } catch (requestError) {
-      setError(requestError.message);
+      const parsedDays = freshnessDays ? Number(freshnessDays) : null;
+      const data = await findSources({
+        query,
+        role: role || null,
+        freshness:
+          parsedDays && Number.isInteger(parsedDays) && parsedDays > 0
+            ? { max_age_days: parsedDays }
+            : null,
+        searchUrl
+      });
+      const nextResults = Array.isArray(data?.results) ? data.results : [];
+      setSources(nextResults);
+      setHasSearched(true);
+      if (nextResults.length > 0) {
+        setSuccessNote(
+          `Found ${nextResults.length} candidate ${nextResults.length === 1 ? "source" : "sources"}. Select one to inspect.`
+        );
+      }
+    } catch (err) {
+      setError(err);
     } finally {
       setBusy("");
     }
   }
 
-  function inspectCurrentUrl() {
-    return run("inspect", async () => {
-      const result = await inspectPage({ url: url.trim(), query: query.trim() });
-      setInspection(result);
-      setOpened(null);
-    });
-  }
+  async function handleInspect(targetUrl) {
+    if (busy) return;
+    const cleanUrl = String(targetUrl || "").trim();
+    if (!cleanUrl) return;
 
-  function findCandidates(event) {
-    event.preventDefault();
-    return run("find", async () => {
-      const urls = candidateUrls.split(/\r?\n/).map((item) => item.trim()).filter(Boolean);
-      const result = await findPages({
-        query: query.trim(),
-        role: role.trim() || undefined,
-        freshness,
-        candidateUrls: urls.length ? urls : undefined
-      });
-      setFindResults(result.results);
-      setFindWarnings(result.warnings);
-    });
-  }
-
-  function openSelected(slice) {
-    return run("open", async () => {
-      const result = await openSlice({ url: inspection.url, slice_id: slice.slice_id });
-      setOpened(result);
-    });
-  }
-
-  function chooseResult(result) {
-    setUrl(result.url);
-    setInspection(null);
+    setBusy("inspect");
+    setError(null);
+    setSuccessNote("");
+    setSelectedUrl(cleanUrl);
+    setUrl(cleanUrl);
+    // Clear downstream stale slice data
+    setOutline([]);
+    setInspectWarnings([]);
+    setHasInspected(false);
+    setSelectedSlice(null);
     setOpened(null);
+
+    try {
+      const data = await inspectPage({ url: cleanUrl, query });
+      const nextOutline = Array.isArray(data?.outline) ? data.outline : [];
+      const nextWarnings = Array.isArray(data?.warnings) ? data.warnings : [];
+      setOutline(nextOutline);
+      setInspectWarnings(nextWarnings);
+      setHasInspected(true);
+      if (nextOutline.length > 0) {
+        setSuccessNote(
+          `Inspected page into ${nextOutline.length} ${nextOutline.length === 1 ? "slice" : "slices"}. Select a slice to open.`
+        );
+      }
+    } catch (err) {
+      setError(err);
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function handleOpen(slice) {
+    if (busy || !selectedUrl || !slice?.slice_id) return;
+
+    setBusy("open");
+    setError(null);
+    setSuccessNote("");
+    setOpened(null);
+    setSelectedSlice(slice);
+
+    try {
+      const data = await openSlice({
+        url: selectedUrl,
+        slice_id: slice.slice_id
+      });
+      setOpened(data);
+      setSuccessNote("Slice extracted successfully.");
+    } catch (err) {
+      setSelectedSlice(null);
+      setError(err);
+    } finally {
+      setBusy("");
+    }
   }
 
   return (
-    <main className="app-shell">
-      <header className="topbar">
-        <a className="brand" href="/" aria-label="SmartSlice home">
-          <span className="brand-mark">S</span>
-          <span>SmartSlice</span>
-        </a>
-        <span className="topbar-note">Webpage extraction for AI agents</span>
-      </header>
-
-      <section className="hero">
-        <p className="eyebrow">LESS PAGE. MORE ANSWER.</p>
-        <h1>Get to the part<br />that matters.</h1>
-        <p className="hero-copy">
-          Find a public page, ask a question, and open only its most relevant section —
-          with context, a source, and measured token savings.
-        </p>
-      </section>
-
-      <div className="workspace">
-        <section className="panel input-panel" aria-labelledby="extract-title">
-          <div className="panel-heading">
-            <div>
-              <p className="eyebrow">START HERE</p>
-              <h2 id="extract-title">What are you looking for?</h2>
+    <main className="dashboard">
+      <div className="dashboard-grid">
+        {/* Left rail: Step 01 Find / Direct URL + Source Results */}
+        <div className="dashboard-col">
+          <section className="panel" aria-labelledby="search-heading">
+            <div className="panel-header">
+              <div>
+                <p className="eyebrow">Step 01 · Find</p>
+                <h1 id="search-heading" className="panel-title">
+                  Discover or Inspect
+                </h1>
+              </div>
+              <span className="step-pill">01</span>
             </div>
-            <span className="step-number">01</span>
-          </div>
-          <form onSubmit={(event) => { event.preventDefault(); inspectCurrentUrl(); }}>
-            <QueryInput value={query} onChange={setQuery} />
-            <URLInput value={url} onChange={setUrl} />
-            <button className="button button-primary full-width" type="submit" disabled={Boolean(busy)}>
-              {busy === "inspect" ? "Inspecting page…" : "Inspect this page"}
-            </button>
-          </form>
 
-          {error && <p className="error-message" role="alert">{error}</p>}
-
-          <div className="divider"><span>OR FIND A CANDIDATE PAGE</span></div>
-          <form onSubmit={findCandidates}>
-            <label className="field-label" htmlFor="candidate-urls">Candidate URLs <span>optional · one per line</span></label>
-            <textarea
-              id="candidate-urls"
-              className="text-field candidate-field"
-              value={candidateUrls}
-              onChange={(event) => setCandidateUrls(event.target.value)}
-              placeholder={"https://example.com/docs\nhttps://example.org/guide"}
-              rows={2}
+            <SearchForm
+              query={query}
+              url={url}
+              role={role}
+              freshnessDays={freshnessDays}
+              searchUrl={searchUrl}
+              busy={busy}
+              onQueryChange={setQuery}
+              onUrlChange={setUrl}
+              onRoleChange={setRole}
+              onFreshnessChange={setFreshnessDays}
+              onSearchUrlChange={setSearchUrl}
+              onFind={handleFind}
+              onDirectInspect={() => handleInspect(url)}
             />
-            <div className="find-options">
-              <label className="compact-field">
-                <span>Role</span>
-                <input value={role} onChange={(event) => setRole(event.target.value)} maxLength={100} />
-              </label>
-              <label className="compact-field">
-                <span>Freshness preference</span>
-                <select value={freshness} onChange={(event) => setFreshness(event.target.value)}>
-                  <option value="any">Any</option>
-                  <option value="recent">Recent</option>
-                  <option value="latest">Latest</option>
-                </select>
-              </label>
-            </div>
-            <button className="button button-secondary full-width" type="submit" disabled={Boolean(busy)}>
-              {busy === "find" ? "Checking candidate pages…" : "Find relevant pages"}
-            </button>
-          </form>
-          {findWarnings.map((warning, index) => (
-            <p className="warning-message" key={`${warning.url || "warning"}-${index}`}>
-              {warning.url ? `${warning.url}: ` : ""}{warning.message}
-            </p>
-          ))}
-          {findResults.length > 0 && (
-            <div className="candidate-results">
-              <h3>Ranked candidate pages</h3>
-              {findResults.map((result) => (
-                <button className="candidate-result" key={result.url} onClick={() => chooseResult(result)}>
-                  <span className="candidate-title">{result.title}</span>
-                  <span className="candidate-url">{result.url}</span>
-                  <span className="candidate-reason">{result.reason} Score {result.relevance_score}</span>
-                </button>
-              ))}
-            </div>
-          )}
-          <p className="privacy-note">Only publicly accessible HTML pages are supported. Protected pages and private network addresses are blocked.</p>
-        </section>
 
-        <section className="panel results-panel" aria-labelledby="results-title">
-          <div className="panel-heading">
-            <div>
-              <p className="eyebrow">RELEVANT SECTIONS</p>
-              <h2 id="results-title">{inspection?.title || "Your results will appear here"}</h2>
+            <ErrorMessage error={error} onDismiss={() => setError(null)} />
+
+            {successNote && !error && !busy && (
+              <p className="success-banner" role="status">
+                {successNote}
+              </p>
+            )}
+          </section>
+
+          <section className="panel" aria-labelledby="sources-heading" aria-busy={busy === "find"}>
+            <div className="panel-header">
+              <div>
+                <p className="eyebrow">Candidate Sources</p>
+                <h2 id="sources-heading" className="panel-title">
+                  Search Results
+                  {sources.length > 0 && (
+                    <span className="count-chip">{sources.length}</span>
+                  )}
+                </h2>
+              </div>
             </div>
-            <span className="step-number">02</span>
-          </div>
-          {inspection ? (
-            <>
-              <p className="page-address">{inspection.url}</p>
-              {inspection.warnings.map((warning) => <p className="warning-message" key={warning}>{warning}</p>)}
-              <div className="slice-list">
-                {inspection.slices.map((slice) => (
-                  <ResultCard
-                    key={slice.slice_id}
-                    slice={slice}
-                    active={opened?.slice_id === slice.slice_id}
+
+            {busy === "find" && <LoadingState message="Searching candidate sources…" />}
+
+            {busy !== "find" && sources.length > 0 && (
+              <div className="card-stack">
+                {sources.map((source) => (
+                  <SourceCard
+                    key={source.url}
+                    source={source}
+                    active={selectedUrl === source.url}
                     disabled={Boolean(busy)}
-                    onOpen={() => openSelected(slice)}
+                    onInspect={() => handleInspect(source.url)}
                   />
                 ))}
               </div>
-            </>
-          ) : (
-            <div className="empty-state">
-              <span className="empty-icon" aria-hidden="true">⌕</span>
-              <p>Enter a page URL and question to see the most relevant sections.</p>
-              <span>SmartSlice returns section previews, not the whole page.</span>
-            </div>
-          )}
-          {opened && (
-            <div className="opened-section">
-              <div className="opened-heading">
-                <div>
-                  <p className="eyebrow">SELECTED EXTRACT</p>
-                  <h3>{opened.heading}</h3>
-                </div>
-                <span className="step-number">03</span>
+            )}
+
+            {busy !== "find" && sources.length === 0 && hasSearched && (
+              <div className="empty-state">
+                <p className="empty-title">No sources returned</p>
+                <p className="empty-body">
+                  If general web search (<code>SEARCH_PROVIDER</code> /{" "}
+                  <code>SEARCH_API_KEY</code>) is not configured, try pasting a direct
+                  public URL above or supplying a benchmark <code>source.search_url</code>.
+                </p>
               </div>
-              <ContentPreview content={opened} />
-              <TokenStats
-                original={opened.original_tokens}
-                returned={opened.returned_tokens}
-                reduction={opened.reduction_percent}
-              />
-              {opened.warnings.map((warning) => <p className="warning-message" key={warning}>{warning}</p>)}
+            )}
+
+            {busy !== "find" && sources.length === 0 && !hasSearched && (
+              <div className="empty-state">
+                <p className="empty-title">Ready to search</p>
+                <p className="empty-body">
+                  Enter a question and click <strong>Find Sources</strong>, or paste a
+                  webpage URL to jump straight to <strong>Inspect</strong>.
+                </p>
+              </div>
+            )}
+          </section>
+        </div>
+
+        {/* Right workspace: Step 02 Outline + Step 03 Extracted Content & Token Stats */}
+        <div className="dashboard-col">
+          <section className="panel" aria-labelledby="outline-heading" aria-busy={busy === "inspect"}>
+            <div className="panel-header">
+              <div>
+                <p className="eyebrow">Step 02 · Inspect</p>
+                <h2 id="outline-heading" className="panel-title">
+                  Page Outline
+                  {outline.length > 0 && (
+                    <span className="count-chip">{outline.length}</span>
+                  )}
+                </h2>
+              </div>
+              <span className="step-pill">02</span>
             </div>
-          )}
-        </section>
+
+            {selectedUrl && (
+              <p className="active-url" title={selectedUrl}>
+                {selectedUrl}
+              </p>
+            )}
+
+            {inspectWarnings.length > 0 && (
+              <div className="warnings-list" role="note" aria-label="Inspect warnings">
+                {inspectWarnings.map((warning, index) => (
+                  <p className="warning-item" key={`${warning?.code || "warn"}-${index}`}>
+                    <span className="warning-code">{warning?.code || "other"}</span>
+                    <span>
+                      {typeof warning === "string"
+                        ? warning
+                        : warning?.detail || "Warning reported."}
+                    </span>
+                  </p>
+                ))}
+              </div>
+            )}
+
+            {busy === "inspect" && (
+              <LoadingState message="Fetching, cleaning, and ranking page slices…" />
+            )}
+
+            {busy !== "inspect" && outline.length > 0 && (
+              <div className="outline-grid">
+                {outline.map((slice) => (
+                  <SliceCard
+                    key={slice.slice_id}
+                    slice={slice}
+                    active={selectedSlice?.slice_id === slice.slice_id}
+                    disabled={Boolean(busy)}
+                    onOpen={() => handleOpen(slice)}
+                  />
+                ))}
+              </div>
+            )}
+
+            {busy !== "inspect" && outline.length === 0 && hasInspected && (
+              <div className="empty-state">
+                <p className="empty-title">No slices extracted</p>
+                <p className="empty-body">
+                  The page did not yield extractable static HTML slices. Try another URL.
+                </p>
+              </div>
+            )}
+
+            {busy !== "inspect" && outline.length === 0 && !hasInspected && (
+              <div className="empty-state">
+                <p className="empty-title">No page inspected yet</p>
+                <p className="empty-body">
+                  Select <strong>Inspect</strong> on a source card or run{" "}
+                  <strong>Direct Inspect URL</strong> to view its ranked section outline.
+                </p>
+              </div>
+            )}
+          </section>
+
+          <section className="panel" aria-labelledby="open-heading" aria-busy={busy === "open"}>
+            <div className="panel-header">
+              <div>
+                <p className="eyebrow">Step 03 · Open</p>
+                <h2 id="open-heading" className="panel-title">
+                  Extracted Slice &amp; Token Analytics
+                </h2>
+              </div>
+              <span className="step-pill">03</span>
+            </div>
+
+            {busy === "open" && <LoadingState message="Opening selected slice…" />}
+
+            {busy !== "open" && opened && (
+              <div className="open-workspace">
+                <ContentPreview
+                  opened={opened}
+                  sourceUrl={selectedUrl}
+                  sliceTitle={selectedSlice?.title}
+                />
+                {tokenStats && <TokenStats {...tokenStats} />}
+              </div>
+            )}
+
+            {busy !== "open" && !opened && (
+              <div className="empty-state">
+                <p className="empty-title">No slice opened</p>
+                <p className="empty-body">
+                  Click <strong>Open</strong> on any slice in the outline to retrieve only
+                  that exact content and see its outline-relative token reduction.
+                </p>
+              </div>
+            )}
+          </section>
+        </div>
       </div>
+
       <footer className="footer">
-        <span>SmartSlice</span>
-        <span>Lexical BM25 ranking · cl100k_base token measurement</span>
+        <span>SmartSlice · agent-search/1</span>
+        <span>Lexical BM25 ranking · cl100k_base token counts</span>
       </footer>
     </main>
   );

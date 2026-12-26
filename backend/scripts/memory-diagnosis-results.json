@@ -1,0 +1,239 @@
+{
+  "generatedAt": "2026-12-26T13:42:57.215Z",
+  "nodeVersion": "v24.24.0",
+  "trials": [
+    {
+      "trial": 1,
+      "snapshots": [
+        {
+          "label": "baseline",
+          "processed": 0,
+          "cacheEntries": 0,
+          "rssMb": 137.4,
+          "heapUsedMb": 34.2,
+          "heapTotalMb": 101.3,
+          "externalMb": 4.4,
+          "arrayBuffersMb": 0.6
+        },
+        {
+          "label": "after_20_medium_cached",
+          "processed": 20,
+          "cacheEntries": 20,
+          "rssMb": 225.7,
+          "heapUsedMb": 41.5,
+          "heapTotalMb": 178.2,
+          "externalMb": 4.5,
+          "arrayBuffersMb": 0.6
+        },
+        {
+          "label": "after_100_transient_large_1",
+          "processed": 120,
+          "cacheEntries": 20,
+          "rssMb": 545.8,
+          "heapUsedMb": 42.1,
+          "heapTotalMb": 173.7,
+          "externalMb": 4.5,
+          "arrayBuffersMb": 0.6
+        },
+        {
+          "label": "after_clear_1",
+          "processed": 120,
+          "cacheEntries": 0,
+          "rssMb": 545.8,
+          "heapUsedMb": 41.4,
+          "heapTotalMb": 173.2,
+          "externalMb": 4.5,
+          "arrayBuffersMb": 0.6
+        },
+        {
+          "label": "after_100_transient_large_2",
+          "processed": 220,
+          "cacheEntries": 0,
+          "rssMb": 550.3,
+          "heapUsedMb": 42.1,
+          "heapTotalMb": 174.2,
+          "externalMb": 4.5,
+          "arrayBuffersMb": 0.6
+        },
+        {
+          "label": "final_after_clear_2",
+          "processed": 220,
+          "cacheEntries": 0,
+          "rssMb": 550.2,
+          "heapUsedMb": 41.6,
+          "heapTotalMb": 173.2,
+          "externalMb": 4.5,
+          "arrayBuffersMb": 0.6
+        }
+      ]
+    },
+    {
+      "trial": 2,
+      "snapshots": [
+        {
+          "label": "baseline",
+          "processed": 0,
+          "cacheEntries": 0,
+          "rssMb": 550.2,
+          "heapUsedMb": 41.4,
+          "heapTotalMb": 173.2,
+          "externalMb": 4.5,
+          "arrayBuffersMb": 0.6
+        },
+        {
+          "label": "after_20_medium_cached",
+          "processed": 20,
+          "cacheEntries": 20,
+          "rssMb": 551.9,
+          "heapUsedMb": 42.2,
+          "heapTotalMb": 174.2,
+          "externalMb": 4.5,
+          "arrayBuffersMb": 0.6
+        },
+        {
+          "label": "after_100_transient_large_1",
+          "processed": 120,
+          "cacheEntries": 20,
+          "rssMb": 552.5,
+          "heapUsedMb": 42.5,
+          "heapTotalMb": 174.5,
+          "externalMb": 4.5,
+          "arrayBuffersMb": 0.6
+        },
+        {
+          "label": "after_clear_1",
+          "processed": 120,
+          "cacheEntries": 0,
+          "rssMb": 552.5,
+          "heapUsedMb": 41.6,
+          "heapTotalMb": 173.7,
+          "externalMb": 4.5,
+          "arrayBuffersMb": 0.6
+        },
+        {
+          "label": "after_100_transient_large_2",
+          "processed": 220,
+          "cacheEntries": 0,
+          "rssMb": 552.3,
+          "heapUsedMb": 40,
+          "heapTotalMb": 173.3,
+          "externalMb": 4.5,
+          "arrayBuffersMb": 0.6
+        },
+        {
+          "label": "final_after_clear_2",
+          "processed": 220,
+          "cacheEntries": 0,
+          "rssMb": 552.3,
+          "heapUsedMb": 39.9,
+          "heapTotalMb": 173.3,
+          "externalMb": 4.5,
+          "arrayBuffersMb": 0.6
+        }
+      ]
+    },
+    {
+      "trial": 3,
+      "snapshots": [
+        {
+          "label": "baseline",
+          "processed": 0,
+          "cacheEntries": 0,
+          "rssMb": 552.3,
+          "heapUsedMb": 39.7,
+          "heapTotalMb": 172.8,
+          "externalMb": 4.5,
+          "arrayBuffersMb": 0.6
+        },
+        {
+          "label": "after_20_medium_cached",
+          "processed": 20,
+          "cacheEntries": 20,
+          "rssMb": 552.8,
+          "heapUsedMb": 40.4,
+          "heapTotalMb": 173.6,
+          "externalMb": 4.5,
+          "arrayBuffersMb": 0.6
+        },
+        {
+          "label": "after_100_transient_large_1",
+          "processed": 120,
+          "cacheEntries": 20,
+          "rssMb": 553.8,
+          "heapUsedMb": 39.4,
+          "heapTotalMb": 173.4,
+          "externalMb": 4.5,
+          "arrayBuffersMb": 0.6
+        },
+        {
+          "label": "after_clear_1",
+          "processed": 120,
+          "cacheEntries": 0,
+          "rssMb": 553.8,
+          "heapUsedMb": 38.7,
+          "heapTotalMb": 172.4,
+          "externalMb": 4.5,
+          "arrayBuffersMb": 0.6
+        },
+        {
+          "label": "after_100_transient_large_2",
+          "processed": 220,
+          "cacheEntries": 0,
+          "rssMb": 540.6,
+          "heapUsedMb": 38.9,
+          "heapTotalMb": 172.2,
+          "externalMb": 4.5,
+          "arrayBuffersMb": 0.6
+        },
+        {
+          "label": "final_after_clear_2",
+          "processed": 220,
+          "cacheEntries": 0,
+          "rssMb": 540.6,
+          "heapUsedMb": 38.8,
+          "heapTotalMb": 172.4,
+          "externalMb": 4.5,
+          "arrayBuffersMb": 0.6
+        }
+      ]
+    }
+  ],
+  "isolation": {
+    "withoutJsdom100Large": {
+      "start": {
+        "rssMb": 540.6,
+        "heapUsedMb": 38.6,
+        "heapTotalMb": 172.4,
+        "externalMb": 4.5,
+        "arrayBuffersMb": 0.6
+      },
+      "end": {
+        "rssMb": 540.7,
+        "heapUsedMb": 38.8,
+        "heapTotalMb": 172.4,
+        "externalMb": 4.5,
+        "arrayBuffersMb": 0.6
+      },
+      "heapDeltaMb": 0.2,
+      "rssDeltaMb": 0.1
+    },
+    "jsdomOnly100Large": {
+      "start": {
+        "rssMb": 540.7,
+        "heapUsedMb": 38.7,
+        "heapTotalMb": 172.4,
+        "externalMb": 4.5,
+        "arrayBuffersMb": 0.6
+      },
+      "end": {
+        "rssMb": 541,
+        "heapUsedMb": 41,
+        "heapTotalMb": 174.1,
+        "externalMb": 4.5,
+        "arrayBuffersMb": 0.6
+      },
+      "heapDeltaMb": 2.3,
+      "rssDeltaMb": 0.3
+    }
+  }
+}

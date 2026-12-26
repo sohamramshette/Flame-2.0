@@ -1,0 +1,133 @@
+{
+  "generatedAt": "2026-12-26T13:37:52.685Z",
+  "total": 21,
+  "failed": 0,
+  "results": [
+    {
+      "scenario": "localhost",
+      "expected": "BLOCKED_DESTINATION",
+      "actual": "BLOCKED_DESTINATION",
+      "status": "PASS"
+    },
+    {
+      "scenario": "loopback IPv4",
+      "expected": "BLOCKED_DESTINATION",
+      "actual": "BLOCKED_DESTINATION",
+      "status": "PASS"
+    },
+    {
+      "scenario": "loopback IPv6",
+      "expected": "BLOCKED_DESTINATION",
+      "actual": "BLOCKED_DESTINATION",
+      "status": "PASS"
+    },
+    {
+      "scenario": "private 10.x",
+      "expected": "BLOCKED_DESTINATION",
+      "actual": "BLOCKED_DESTINATION",
+      "status": "PASS"
+    },
+    {
+      "scenario": "private 172.16.x",
+      "expected": "BLOCKED_DESTINATION",
+      "actual": "BLOCKED_DESTINATION",
+      "status": "PASS"
+    },
+    {
+      "scenario": "private 192.168.x",
+      "expected": "BLOCKED_DESTINATION",
+      "actual": "BLOCKED_DESTINATION",
+      "status": "PASS"
+    },
+    {
+      "scenario": "private IPv6 fc00::1",
+      "expected": "BLOCKED_DESTINATION",
+      "actual": "BLOCKED_DESTINATION",
+      "status": "PASS"
+    },
+    {
+      "scenario": "link-local IPv4",
+      "expected": "BLOCKED_DESTINATION",
+      "actual": "BLOCKED_DESTINATION",
+      "status": "PASS"
+    },
+    {
+      "scenario": "link-local IPv6",
+      "expected": "BLOCKED_DESTINATION",
+      "actual": "BLOCKED_DESTINATION",
+      "status": "PASS"
+    },
+    {
+      "scenario": "GCP metadata hostname",
+      "expected": "BLOCKED_DESTINATION",
+      "actual": "BLOCKED_DESTINATION",
+      "status": "PASS"
+    },
+    {
+      "scenario": "IPv4-mapped IPv6 loopback",
+      "expected": "BLOCKED_DESTINATION",
+      "actual": "BLOCKED_DESTINATION",
+      "status": "PASS"
+    },
+    {
+      "scenario": "decimal IP loopback",
+      "expected": "BLOCKED_DESTINATION",
+      "actual": "BLOCKED_DESTINATION",
+      "status": "PASS"
+    },
+    {
+      "scenario": "file:// scheme",
+      "expected": "INVALID_URL",
+      "actual": "INVALID_URL",
+      "status": "PASS"
+    },
+    {
+      "scenario": "javascript: scheme",
+      "expected": "INVALID_URL",
+      "actual": "INVALID_URL",
+      "status": "PASS"
+    },
+    {
+      "scenario": "URL with credentials",
+      "expected": "INVALID_URL",
+      "actual": "INVALID_URL",
+      "status": "PASS"
+    },
+    {
+      "scenario": "non-standard port",
+      "expected": "BLOCKED_DESTINATION",
+      "actual": "BLOCKED_DESTINATION",
+      "status": "PASS"
+    },
+    {
+      "scenario": "DNS resolves to private IP",
+      "expected": "BLOCKED_DESTINATION",
+      "actual": "BLOCKED_DESTINATION",
+      "status": "PASS"
+    },
+    {
+      "scenario": "DNS rebinding on redirect",
+      "expected": "BLOCKED_DESTINATION",
+      "actual": "BLOCKED_DESTINATION",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Redirect chain exceeds limit",
+      "expected": "TOO_MANY_REDIRECTS",
+      "actual": "TOO_MANY_REDIRECTS",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Gzip decompressed size limit",
+      "expected": "RESPONSE_TOO_LARGE",
+      "actual": "RESPONSE_TOO_LARGE",
+      "status": "PASS"
+    },
+    {
+      "scenario": "Connection terminated mid-response",
+      "expected": "NETWORK_ERROR",
+      "actual": "NETWORK_ERROR",
+      "status": "PASS"
+    }
+  ]
+}

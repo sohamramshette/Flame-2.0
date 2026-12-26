@@ -85,10 +85,17 @@ export function extractContent(parsedPage, deps = {}) {
     const readabilityDroppedDocsStructure =
       (fallbackHeadings > readabilityHeadings && fallbackCode > readabilityCode) ||
       (fallbackCode > readabilityCode && fallbackChars >= readabilityChars);
+    const readabilityDroppedHeadings =
+      readabilityHeadings === 0 && fallbackHeadings >= 3;
     const readabilityTooSparse =
       fallbackChars > 0 && readabilityChars < fallbackChars * 0.35 && fallbackBlocks.length > readabilityBlocks.length;
 
-    if (readabilityDroppedTables || readabilityDroppedDocsStructure || readabilityTooSparse) {
+    if (
+      readabilityDroppedTables ||
+      readabilityDroppedDocsStructure ||
+      readabilityDroppedHeadings ||
+      readabilityTooSparse
+    ) {
       extractionMethod = "dom-fallback";
       selectedBlocks = fallbackBlocks;
       warnings.push("Used structured DOM fallback to preserve structured tables or documentation sections.");

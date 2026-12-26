@@ -1,0 +1,109 @@
+{
+  "generatedAt": "2026-12-26T13:37:52.686Z",
+  "apiValidation": {
+    "total": 8,
+    "failed": 0,
+    "results": [
+      {
+        "scenario": "Missing contract",
+        "expected": "400 unsupported",
+        "actual": "400 unsupported",
+        "status": "PASS"
+      },
+      {
+        "scenario": "Unsupported contract",
+        "expected": "400 unsupported",
+        "actual": "400 unsupported",
+        "status": "PASS"
+      },
+      {
+        "scenario": "Missing query",
+        "expected": "400 unsupported",
+        "actual": "400 unsupported",
+        "status": "PASS"
+      },
+      {
+        "scenario": "Wrong JSON type (query=123)",
+        "expected": "400 unsupported",
+        "actual": "400 unsupported",
+        "status": "PASS"
+      },
+      {
+        "scenario": "Malformed JSON",
+        "expected": "400 unsupported",
+        "actual": "400 unsupported",
+        "status": "PASS"
+      },
+      {
+        "scenario": "Oversized body (>64 KiB)",
+        "expected": "413 unsupported",
+        "actual": "413 unsupported",
+        "status": "PASS"
+      },
+      {
+        "scenario": "Invalid URL on /inspect",
+        "expected": "400 unsupported",
+        "actual": "400 unsupported",
+        "status": "PASS"
+      },
+      {
+        "scenario": "Missing slice_id on /open",
+        "expected": "400 unsupported",
+        "actual": "400 unsupported",
+        "status": "PASS"
+      }
+    ]
+  },
+  "cacheReliability": {
+    "total": 2,
+    "failed": 0,
+    "results": [
+      {
+        "scenario": "Failed in-flight promise cleared so retry succeeds",
+        "expected": "attempts=2, recovered.ok=true",
+        "actual": "attempts=2, recovered.ok=true",
+        "status": "PASS"
+      },
+      {
+        "scenario": "Different URLs remain isolated in cache",
+        "expected": "A !== B",
+        "actual": "A vs B",
+        "status": "PASS"
+      }
+    ]
+  },
+  "memorySnapshots": [
+    {
+      "label": "baseline_before_gc",
+      "rssMb": 260.1,
+      "heapUsedMb": 79.1,
+      "heapTotalMb": 215.9,
+      "externalMb": 10.8,
+      "cacheEntries": 0
+    },
+    {
+      "label": "after_20_unique_pages",
+      "rssMb": 391.2,
+      "heapUsedMb": 117.5,
+      "heapTotalMb": 262.6,
+      "externalMb": 10.5,
+      "cacheEntries": 20
+    },
+    {
+      "label": "after_100_transient_large_pages",
+      "rssMb": 743,
+      "heapUsedMb": 287.3,
+      "heapTotalMb": 565.7,
+      "externalMb": 11.1,
+      "cacheEntries": 20
+    },
+    {
+      "label": "after_cache_clear",
+      "rssMb": 744.2,
+      "heapUsedMb": 284.1,
+      "heapTotalMb": 504.7,
+      "externalMb": 10.9,
+      "cacheEntries": 0
+    }
+  ]
+}

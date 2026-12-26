@@ -2,20 +2,45 @@ import https from "node:https";
 import { normalizeCacheUrl } from "../pageCache.js";
 import { parseStrictDate } from "./benchmarkSearchProvider.js";
 
+const SUPPORTED_PROVIDERS = new Set(["tavily"]);
+
+/**
+ * Returns the configuration status of the optional general web search provider
+ * without exposing credential values.
+ */
+export function getSearchProviderStatus(deps = {}) {
+  const provider = (deps.provider ?? process.env.SEARCH_PROVIDER ?? "").trim().toLowerCase();
+  const hasApiKey = Boolean((deps.apiKey ?? process.env.SEARCH_API_KEY ?? "").trim());
+
+  if (!provider && !hasApiKey) {
+    return { configured: false, provider: null, reason: "unconfigured" };
+  }
+  if (!provider) {
+    return { configured: false, provider: null, reason: "missing_provider" };
+  }
+  if (!SUPPORTED_PROVIDERS.has(provider)) {
+    return { configured: false, provider, reason: "unsupported_provider" };
+  }
+  if (!hasApiKey) {
+    return { configured: false, provider, reason: "missing_api_key" };
+  }
+  return { configured: true, provider, reason: "ready" };
+}
+
 /**
  * Optional general web search provider adapter configured via environment variables:
  * SEARCH_PROVIDER=tavily and SEARCH_API_KEY=...
  * Returns [] cleanly when unconfigured.
  */
 export async function searchConfiguredProvider(query, deps = {}) {
-  const provider = (deps.provider ?? process.env.SEARCH_PROVIDER ?? "").trim().toLowerCase();
-  const apiKey = (deps.apiKey ?? process.env.SEARCH_API_KEY ?? "").trim();
-
-  if (!provider || !apiKey) {
+  const status = getSearchProviderStatus(deps);
+  if (!status.configured) {
     return [];
   }
 
-  if (provider === "tavily") {
+  const apiKey = (deps.apiKey ?? process.env.SEARCH_API_KEY ?? "").trim();
+
+  if (status.provider === "tavily") {
     const postFn = deps.postJson || postTavilySearch;
     const data = await postFn({ api_key: apiKey, query, max_results: 10 });
     const items = Array.isArray(data?.results) ? data.results : [];

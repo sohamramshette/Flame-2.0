@@ -1,0 +1,2878 @@
+{
+  "summary": {
+    "generatedAt": "2026-12-26T13:29:36.575Z",
+    "nodeVersion": "v24.24.0",
+    "datasetSize": 20,
+    "uniquePages": 12,
+    "allInspectCappedAt200": true,
+    "allTokenCountsExact": true,
+    "configurations": {
+      "top1": {
+        "k": 1,
+        "datasetSize": 20,
+        "answersFound": 16,
+        "failedRetrievals": 4,
+        "answerCoveragePercent": 80,
+        "avgTokenReductionPercent": 90.4,
+        "medianTokenReductionPercent": 96.2,
+        "avgOpenedTokens": 464,
+        "relevantSlicePrecisionPercent": 80
+      },
+      "top3": {
+        "k": 3,
+        "datasetSize": 20,
+        "answersFound": 19,
+        "failedRetrievals": 1,
+        "answerCoveragePercent": 95,
+        "avgTokenReductionPercent": 75.9,
+        "medianTokenReductionPercent": 83.6,
+        "avgOpenedTokens": 1289,
+        "relevantSlicePrecisionPercent": 62.7
+      },
+      "top5": {
+        "k": 5,
+        "datasetSize": 20,
+        "answersFound": 20,
+        "failedRetrievals": 0,
+        "answerCoveragePercent": 100,
+        "avgTokenReductionPercent": 65.5,
+        "medianTokenReductionPercent": 73.5,
+        "avgOpenedTokens": 2002,
+        "relevantSlicePrecisionPercent": 47.9
+      },
+      "top10": {
+        "k": 10,
+        "datasetSize": 20,
+        "answersFound": 20,
+        "failedRetrievals": 0,
+        "answerCoveragePercent": 100,
+        "avgTokenReductionPercent": 49.6,
+        "medianTokenReductionPercent": 50.7,
+        "avgOpenedTokens": 3536,
+        "relevantSlicePrecisionPercent": 33.5
+      }
+    }
+  },
+  "perQuestion": [
+    {
+      "id": "q01-mdn-json",
+      "pageId": "mdn-fetch-api",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch",
+      "question": "How do you set the HTTP method to POST when calling fetch?",
+      "fullPageTokens": 5247,
+      "inspectSliceCount": 19,
+      "inspectCappedAt200": true,
+      "allTokenCountsExact": true,
+      "byK": {
+        "top1": {
+          "slicesOpened": 1,
+          "openedTokens": 548,
+          "reductionPercent": 89.6,
+          "answerFound": true,
+          "tokensToFirstAnswer": 548,
+          "firstRelevantRank": 1,
+          "relevantCount": 1
+        },
+        "top3": {
+          "slicesOpened": 3,
+          "openedTokens": 926,
+          "reductionPercent": 82.4,
+          "answerFound": true,
+          "tokensToFirstAnswer": 548,
+          "firstRelevantRank": 1,
+          "relevantCount": 3
+        },
+        "top5": {
+          "slicesOpened": 5,
+          "openedTokens": 1956,
+          "reductionPercent": 62.7,
+          "answerFound": true,
+          "tokensToFirstAnswer": 548,
+          "firstRelevantRank": 1,
+          "relevantCount": 5
+        },
+        "top10": {
+          "slicesOpened": 10,
+          "openedTokens": 3300,
+          "reductionPercent": 37.1,
+          "answerFound": true,
+          "tokensToFirstAnswer": 548,
+          "firstRelevantRank": 1,
+          "relevantCount": 5
+        }
+      },
+      "openedSlices": [
+        {
+          "rank": 1,
+          "slice_id": "slice-f8536d543c05",
+          "title": "Streaming the request body",
+          "kind": "section",
+          "inspectTokens": 548,
+          "openedTokens": 548,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "slice_id": "slice-15a957c41496",
+          "title": "Setting the method",
+          "kind": "section",
+          "inspectTokens": 77,
+          "openedTokens": 77,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 3,
+          "slice_id": "slice-2b28bef419f2",
+          "title": "Setting headers",
+          "kind": "section",
+          "inspectTokens": 301,
+          "openedTokens": 301,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 4,
+          "slice_id": "slice-82f5718f5a96",
+          "title": "Setting a body",
+          "kind": "section",
+          "inspectTokens": 655,
+          "openedTokens": 655,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 5,
+          "slice_id": "slice-141de6eda762",
+          "title": "Creating a Request object",
+          "kind": "section",
+          "inspectTokens": 375,
+          "openedTokens": 375,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 6,
+          "slice_id": "slice-1bd89e43a1bb",
+          "title": "Including credentials",
+          "kind": "section",
+          "inspectTokens": 444,
+          "openedTokens": 444,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 7,
+          "slice_id": "slice-d31bd488f2f6",
+          "title": "See also",
+          "kind": "section",
+          "inspectTokens": 20,
+          "openedTokens": 20,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 8,
+          "slice_id": "slice-9294deefced2",
+          "title": "Sending data in a GET request",
+          "kind": "section",
+          "inspectTokens": 112,
+          "openedTokens": 112,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 9,
+          "slice_id": "slice-0bc33f71627e",
+          "title": "Making cross-origin requests",
+          "kind": "section",
+          "inspectTokens": 279,
+          "openedTokens": 279,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 10,
+          "slice_id": "slice-167738a80797",
+          "title": "Locked and disturbed streams",
+          "kind": "section",
+          "inspectTokens": 489,
+          "openedTokens": 489,
+          "tokenExactMatch": true,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "q02-mdn-content-type",
+      "pageId": "mdn-fetch-api",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch",
+      "question": "How do you send JSON data in the body of a fetch request?",
+      "fullPageTokens": 5247,
+      "inspectSliceCount": 19,
+      "inspectCappedAt200": true,
+      "allTokenCountsExact": true,
+      "byK": {
+        "top1": {
+          "slicesOpened": 1,
+          "openedTokens": 112,
+          "reductionPercent": 97.9,
+          "answerFound": false,
+          "tokensToFirstAnswer": null,
+          "firstRelevantRank": null,
+          "relevantCount": 0
+        },
+        "top3": {
+          "slicesOpened": 3,
+          "openedTokens": 1315,
+          "reductionPercent": 74.9,
+          "answerFound": true,
+          "tokensToFirstAnswer": 767,
+          "firstRelevantRank": 2,
+          "relevantCount": 1
+        },
+        "top5": {
+          "slicesOpened": 5,
+          "openedTokens": 2248,
+          "reductionPercent": 57.2,
+          "answerFound": true,
+          "tokensToFirstAnswer": 767,
+          "firstRelevantRank": 2,
+          "relevantCount": 1
+        },
+        "top10": {
+          "slicesOpened": 10,
+          "openedTokens": 3773,
+          "reductionPercent": 28.1,
+          "answerFound": true,
+          "tokensToFirstAnswer": 767,
+          "firstRelevantRank": 2,
+          "relevantCount": 3
+        }
+      },
+      "openedSlices": [
+        {
+          "rank": 1,
+          "slice_id": "slice-9294deefced2",
+          "title": "Sending data in a GET request",
+          "kind": "section",
+          "inspectTokens": 112,
+          "openedTokens": 112,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 2,
+          "slice_id": "slice-82f5718f5a96",
+          "title": "Setting a body",
+          "kind": "section",
+          "inspectTokens": 655,
+          "openedTokens": 655,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 3,
+          "slice_id": "slice-f8536d543c05",
+          "title": "Streaming the request body",
+          "kind": "section",
+          "inspectTokens": 548,
+          "openedTokens": 548,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 4,
+          "slice_id": "slice-167738a80797",
+          "title": "Locked and disturbed streams",
+          "kind": "section",
+          "inspectTokens": 489,
+          "openedTokens": 489,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 5,
+          "slice_id": "slice-1bd89e43a1bb",
+          "title": "Including credentials",
+          "kind": "section",
+          "inspectTokens": 444,
+          "openedTokens": 444,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 6,
+          "slice_id": "slice-141de6eda762",
+          "title": "Creating a Request object",
+          "kind": "section",
+          "inspectTokens": 375,
+          "openedTokens": 375,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 7,
+          "slice_id": "slice-7cf3e9dd0419",
+          "title": "Streaming the response body",
+          "kind": "section",
+          "inspectTokens": 418,
+          "openedTokens": 418,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 8,
+          "slice_id": "slice-6d3fdc95212a",
+          "title": "Checking headers",
+          "kind": "section",
+          "inspectTokens": 152,
+          "openedTokens": 152,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 9,
+          "slice_id": "slice-2b28bef419f2",
+          "title": "Setting headers",
+          "kind": "section",
+          "inspectTokens": 301,
+          "openedTokens": 301,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 10,
+          "slice_id": "slice-0bc33f71627e",
+          "title": "Making cross-origin requests",
+          "kind": "section",
+          "inspectTokens": 279,
+          "openedTokens": 279,
+          "tokenExactMatch": true,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "q03-node-timeout",
+      "pageId": "nodejs-http-docs",
+      "url": "https://nodejs.org/api/http.html",
+      "question": "What does request.setTimeout do on a Node.js HTTP request?",
+      "fullPageTokens": 29044,
+      "inspectSliceCount": 184,
+      "inspectCappedAt200": true,
+      "allTokenCountsExact": true,
+      "byK": {
+        "top1": {
+          "slicesOpened": 1,
+          "openedTokens": 107,
+          "reductionPercent": 99.6,
+          "answerFound": true,
+          "tokensToFirstAnswer": 107,
+          "firstRelevantRank": 1,
+          "relevantCount": 1
+        },
+        "top3": {
+          "slicesOpened": 3,
+          "openedTokens": 315,
+          "reductionPercent": 98.9,
+          "answerFound": true,
+          "tokensToFirstAnswer": 107,
+          "firstRelevantRank": 1,
+          "relevantCount": 2
+        },
+        "top5": {
+          "slicesOpened": 5,
+          "openedTokens": 790,
+          "reductionPercent": 97.3,
+          "answerFound": true,
+          "tokensToFirstAnswer": 107,
+          "firstRelevantRank": 1,
+          "relevantCount": 2
+        },
+        "top10": {
+          "slicesOpened": 10,
+          "openedTokens": 1254,
+          "reductionPercent": 95.7,
+          "answerFound": true,
+          "tokensToFirstAnswer": 107,
+          "firstRelevantRank": 1,
+          "relevantCount": 5
+        }
+      },
+      "openedSlices": [
+        {
+          "rank": 1,
+          "slice_id": "slice-fee31544a639",
+          "title": "request.setTimeout(timeout[, callback])",
+          "kind": "section",
+          "inspectTokens": 107,
+          "openedTokens": 107,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "slice_id": "slice-431d81a7f50d",
+          "title": "Event: 'timeout'",
+          "kind": "section",
+          "inspectTokens": 45,
+          "openedTokens": 45,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 3,
+          "slice_id": "slice-8b1fa6cfd68c",
+          "title": "server.setTimeout([msecs][, callback])",
+          "kind": "section",
+          "inspectTokens": 163,
+          "openedTokens": 163,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 4,
+          "slice_id": "slice-88da9e969ca4",
+          "title": "response.setTimeout(msecs[, callback])",
+          "kind": "section",
+          "inspectTokens": 120,
+          "openedTokens": 120,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 5,
+          "slice_id": "slice-7604bb60450d",
+          "title": "Response ordering with connection reuse",
+          "kind": "section",
+          "inspectTokens": 355,
+          "openedTokens": 355,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 6,
+          "slice_id": "slice-58dfb4f2cdb5",
+          "title": "message.setTimeout(msecs[, callback])",
+          "kind": "section",
+          "inspectTokens": 39,
+          "openedTokens": 39,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 7,
+          "slice_id": "slice-83f62457815a",
+          "title": "outgoingMessage.setTimeout(msecs[, callback])",
+          "kind": "section",
+          "inspectTokens": 71,
+          "openedTokens": 71,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 8,
+          "slice_id": "slice-1008db96e449",
+          "title": "server.closeAllConnections()",
+          "kind": "section",
+          "inspectTokens": 245,
+          "openedTokens": 245,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 9,
+          "slice_id": "slice-1024b17998bb",
+          "title": "request.writableEnded",
+          "kind": "section",
+          "inspectTokens": 47,
+          "openedTokens": 47,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 10,
+          "slice_id": "slice-8ecb9e5a16c9",
+          "title": "Event: 'finish'",
+          "kind": "section",
+          "inspectTokens": 62,
+          "openedTokens": 62,
+          "tokenExactMatch": true,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "q04-node-agent",
+      "pageId": "nodejs-http-docs",
+      "url": "https://nodejs.org/api/http.html",
+      "question": "What is the purpose of http.Agent in Node.js?",
+      "fullPageTokens": 29044,
+      "inspectSliceCount": 184,
+      "inspectCappedAt200": true,
+      "allTokenCountsExact": true,
+      "byK": {
+        "top1": {
+          "slicesOpened": 1,
+          "openedTokens": 117,
+          "reductionPercent": 99.6,
+          "answerFound": false,
+          "tokensToFirstAnswer": null,
+          "firstRelevantRank": null,
+          "relevantCount": 0
+        },
+        "top3": {
+          "slicesOpened": 3,
+          "openedTokens": 208,
+          "reductionPercent": 99.3,
+          "answerFound": false,
+          "tokensToFirstAnswer": null,
+          "firstRelevantRank": null,
+          "relevantCount": 0
+        },
+        "top5": {
+          "slicesOpened": 5,
+          "openedTokens": 458,
+          "reductionPercent": 98.4,
+          "answerFound": true,
+          "tokensToFirstAnswer": 458,
+          "firstRelevantRank": 5,
+          "relevantCount": 1
+        },
+        "top10": {
+          "slicesOpened": 10,
+          "openedTokens": 878,
+          "reductionPercent": 97,
+          "answerFound": true,
+          "tokensToFirstAnswer": 458,
+          "firstRelevantRank": 5,
+          "relevantCount": 1
+        }
+      },
+      "openedSlices": [
+        {
+          "rank": 1,
+          "slice_id": "slice-00c47d63d2c6",
+          "title": "new Agent([options])",
+          "kind": "section",
+          "inspectTokens": 117,
+          "openedTokens": 117,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 2,
+          "slice_id": "slice-19f42b9dca6f",
+          "title": "agent.maxSockets",
+          "kind": "section",
+          "inspectTokens": 44,
+          "openedTokens": 44,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 3,
+          "slice_id": "slice-5248194948af",
+          "title": "agent.maxFreeSockets",
+          "kind": "section",
+          "inspectTokens": 47,
+          "openedTokens": 47,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 4,
+          "slice_id": "slice-dc80421c89c7",
+          "title": "agent.maxTotalSockets",
+          "kind": "section",
+          "inspectTokens": 52,
+          "openedTokens": 52,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 5,
+          "slice_id": "slice-ad4bb26fa2d3",
+          "title": "Class: http.Agent",
+          "kind": "section",
+          "inspectTokens": 198,
+          "openedTokens": 198,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 6,
+          "slice_id": "slice-e27dc1a35a5c",
+          "title": "agent.sockets",
+          "kind": "section",
+          "inspectTokens": 63,
+          "openedTokens": 63,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 7,
+          "slice_id": "slice-c3a380547430",
+          "title": "agent.destroy()",
+          "kind": "section",
+          "inspectTokens": 76,
+          "openedTokens": 76,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 8,
+          "slice_id": "slice-9cf99cdd1cd4",
+          "title": "agent.requests",
+          "kind": "section",
+          "inspectTokens": 65,
+          "openedTokens": 65,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 9,
+          "slice_id": "slice-9160241dbfc9",
+          "title": "agent.reuseSocket(socket, request)",
+          "kind": "section",
+          "inspectTokens": 88,
+          "openedTokens": 88,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 10,
+          "slice_id": "slice-2fe78c314a62",
+          "title": "agent.freeSockets",
+          "kind": "section",
+          "inspectTokens": 128,
+          "openedTokens": 128,
+          "tokenExactMatch": true,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "q05-rfc-413",
+      "pageId": "rfc-9110-http",
+      "url": "https://datatracker.ietf.org/doc/html/rfc9110",
+      "question": "What does HTTP status code 413 Content Too Large mean?",
+      "fullPageTokens": 100568,
+      "inspectSliceCount": 200,
+      "inspectCappedAt200": true,
+      "allTokenCountsExact": true,
+      "byK": {
+        "top1": {
+          "slicesOpened": 1,
+          "openedTokens": 96,
+          "reductionPercent": 99.9,
+          "answerFound": true,
+          "tokensToFirstAnswer": 96,
+          "firstRelevantRank": 1,
+          "relevantCount": 1
+        },
+        "top3": {
+          "slicesOpened": 3,
+          "openedTokens": 2098,
+          "reductionPercent": 97.9,
+          "answerFound": true,
+          "tokensToFirstAnswer": 96,
+          "firstRelevantRank": 1,
+          "relevantCount": 3
+        },
+        "top5": {
+          "slicesOpened": 5,
+          "openedTokens": 2481,
+          "reductionPercent": 97.5,
+          "answerFound": true,
+          "tokensToFirstAnswer": 96,
+          "firstRelevantRank": 1,
+          "relevantCount": 3
+        },
+        "top10": {
+          "slicesOpened": 10,
+          "openedTokens": 5583,
+          "reductionPercent": 94.4,
+          "answerFound": true,
+          "tokensToFirstAnswer": 96,
+          "firstRelevantRank": 1,
+          "relevantCount": 4
+        }
+      },
+      "openedSlices": [
+        {
+          "rank": 1,
+          "slice_id": "slice-6d9e66f07805",
+          "title": "15.5.14. 413 Content Too Large",
+          "kind": "section",
+          "inspectTokens": 96,
+          "openedTokens": 96,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "slice_id": "slice-291d44c53a23",
+          "title": "18.3. Status Code Registration",
+          "kind": "section",
+          "inspectTokens": 740,
+          "openedTokens": 740,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 3,
+          "slice_id": "slice-f640f55e324e",
+          "title": "Index",
+          "kind": "section",
+          "inspectTokens": 1262,
+          "openedTokens": 1262,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 4,
+          "slice_id": "slice-2568764664e6",
+          "title": "17.5. Attacks via Protocol Element Length",
+          "kind": "section",
+          "inspectTokens": 236,
+          "openedTokens": 236,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 5,
+          "slice_id": "slice-4893c3f12b27",
+          "title": "15.5.15. 414 URI Too Long",
+          "kind": "section",
+          "inspectTokens": 147,
+          "openedTokens": 147,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 6,
+          "slice_id": "slice-3f7f87788e52",
+          "title": "8.5. Content-Language",
+          "kind": "section",
+          "inspectTokens": 325,
+          "openedTokens": 325,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 7,
+          "slice_id": "slice-cb99b0e5a4cc",
+          "title": "Table of Contents",
+          "kind": "section",
+          "inspectTokens": 1456,
+          "openedTokens": 1456,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 8,
+          "slice_id": "slice-c1ea1df95c64",
+          "title": "10.1.1. Expect",
+          "kind": "section",
+          "inspectTokens": 869,
+          "openedTokens": 869,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 9,
+          "slice_id": "slice-d9b771acf441",
+          "title": "15.3.5. 204 No Content",
+          "kind": "section",
+          "inspectTokens": 321,
+          "openedTokens": 321,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 10,
+          "slice_id": "slice-1c47e8cd5c3e",
+          "title": "15.5.7. 406 Not Acceptable",
+          "kind": "section",
+          "inspectTokens": 131,
+          "openedTokens": 131,
+          "tokenExactMatch": true,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "q06-rfc-429-or-404",
+      "pageId": "rfc-9110-http",
+      "url": "https://datatracker.ietf.org/doc/html/rfc9110",
+      "question": "What does HTTP status code 404 Not Found indicate?",
+      "fullPageTokens": 100568,
+      "inspectSliceCount": 200,
+      "inspectCappedAt200": true,
+      "allTokenCountsExact": true,
+      "byK": {
+        "top1": {
+          "slicesOpened": 1,
+          "openedTokens": 130,
+          "reductionPercent": 99.9,
+          "answerFound": true,
+          "tokensToFirstAnswer": 130,
+          "firstRelevantRank": 1,
+          "relevantCount": 1
+        },
+        "top3": {
+          "slicesOpened": 3,
+          "openedTokens": 488,
+          "reductionPercent": 99.5,
+          "answerFound": true,
+          "tokensToFirstAnswer": 130,
+          "firstRelevantRank": 1,
+          "relevantCount": 3
+        },
+        "top5": {
+          "slicesOpened": 5,
+          "openedTokens": 1328,
+          "reductionPercent": 98.7,
+          "answerFound": true,
+          "tokensToFirstAnswer": 130,
+          "firstRelevantRank": 1,
+          "relevantCount": 4
+        },
+        "top10": {
+          "slicesOpened": 10,
+          "openedTokens": 4073,
+          "reductionPercent": 96,
+          "answerFound": true,
+          "tokensToFirstAnswer": 130,
+          "firstRelevantRank": 1,
+          "relevantCount": 5
+        }
+      },
+      "openedSlices": [
+        {
+          "rank": 1,
+          "slice_id": "slice-800ce9ba6a9c",
+          "title": "15.5.5. 404 Not Found",
+          "kind": "section",
+          "inspectTokens": 130,
+          "openedTokens": 130,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "slice_id": "slice-a2c4adbe1864",
+          "title": "15.5.11. 410 Gone",
+          "kind": "section",
+          "inspectTokens": 219,
+          "openedTokens": 219,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 3,
+          "slice_id": "slice-d2067dac714a",
+          "title": "15.5.4. 403 Forbidden",
+          "kind": "section",
+          "inspectTokens": 139,
+          "openedTokens": 139,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 4,
+          "slice_id": "slice-291d44c53a23",
+          "title": "18.3. Status Code Registration",
+          "kind": "section",
+          "inspectTokens": 740,
+          "openedTokens": 740,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 5,
+          "slice_id": "slice-4ba668b59560",
+          "title": "15.4.3. 302 Found",
+          "kind": "section",
+          "inspectTokens": 100,
+          "openedTokens": 100,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 6,
+          "slice_id": "slice-f640f55e324e",
+          "title": "Index",
+          "kind": "section",
+          "inspectTokens": 1262,
+          "openedTokens": 1262,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 7,
+          "slice_id": "slice-8b618a3dfbd0",
+          "title": "15.1. Overview of Status Codes",
+          "kind": "section",
+          "inspectTokens": 186,
+          "openedTokens": 186,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 8,
+          "slice_id": "slice-24a9e0d25221",
+          "title": "15.4. Redirection 3xx",
+          "kind": "section",
+          "inspectTokens": 619,
+          "openedTokens": 619,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 9,
+          "slice_id": "slice-6f75aedce330",
+          "title": "5.4. Field Limits",
+          "kind": "section",
+          "inspectTokens": 175,
+          "openedTokens": 175,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 10,
+          "slice_id": "slice-b5f6838e570b",
+          "title": "16.2.2. Considerations for New Status Codes",
+          "kind": "section",
+          "inspectTokens": 503,
+          "openedTokens": 503,
+          "tokenExactMatch": true,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "q07-wiki-429",
+      "pageId": "wiki-http-status-codes",
+      "url": "https://en.wikipedia.org/wiki/List_of_HTTP_status_codes",
+      "question": "What does HTTP status code 429 Too Many Requests mean?",
+      "fullPageTokens": 9595,
+      "inspectSliceCount": 29,
+      "inspectCappedAt200": true,
+      "allTokenCountsExact": true,
+      "byK": {
+        "top1": {
+          "slicesOpened": 1,
+          "openedTokens": 370,
+          "reductionPercent": 96.1,
+          "answerFound": true,
+          "tokensToFirstAnswer": 370,
+          "firstRelevantRank": 1,
+          "relevantCount": 1
+        },
+        "top3": {
+          "slicesOpened": 3,
+          "openedTokens": 570,
+          "reductionPercent": 94.1,
+          "answerFound": true,
+          "tokensToFirstAnswer": 370,
+          "firstRelevantRank": 1,
+          "relevantCount": 3
+        },
+        "top5": {
+          "slicesOpened": 5,
+          "openedTokens": 1592,
+          "reductionPercent": 83.4,
+          "answerFound": true,
+          "tokensToFirstAnswer": 370,
+          "firstRelevantRank": 1,
+          "relevantCount": 3
+        },
+        "top10": {
+          "slicesOpened": 10,
+          "openedTokens": 3922,
+          "reductionPercent": 59.1,
+          "answerFound": true,
+          "tokensToFirstAnswer": 370,
+          "firstRelevantRank": 1,
+          "relevantCount": 3
+        }
+      },
+      "openedSlices": [
+        {
+          "rank": 1,
+          "slice_id": "slice-59245325e2cf",
+          "title": "4xx client error",
+          "kind": "section",
+          "inspectTokens": 370,
+          "openedTokens": 370,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "slice_id": "slice-fe7dd744c87d",
+          "title": "Shopify",
+          "kind": "section",
+          "inspectTokens": 114,
+          "openedTokens": 114,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 3,
+          "slice_id": "slice-a476a5a9a97b",
+          "title": "Twitter",
+          "kind": "section",
+          "inspectTokens": 86,
+          "openedTokens": 86,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 4,
+          "slice_id": "slice-0cace1ddb758",
+          "title": "4xx client error",
+          "kind": "section",
+          "inspectTokens": 844,
+          "openedTokens": 844,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 5,
+          "slice_id": "slice-94363de5fe2d",
+          "title": "nginx",
+          "kind": "section",
+          "inspectTokens": 178,
+          "openedTokens": 178,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 6,
+          "slice_id": "slice-ab4a0e3dd18f",
+          "title": "1xx informational response",
+          "kind": "section",
+          "inspectTokens": 395,
+          "openedTokens": 395,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 7,
+          "slice_id": "slice-fec1ee86902d",
+          "title": "3xx redirection",
+          "kind": "section",
+          "inspectTokens": 981,
+          "openedTokens": 981,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 8,
+          "slice_id": "slice-a54f416cfc2f",
+          "title": "2xx success",
+          "kind": "section",
+          "inspectTokens": 438,
+          "openedTokens": 438,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 9,
+          "slice_id": "slice-e080265cb0b8",
+          "title": "External links",
+          "kind": "section",
+          "inspectTokens": 322,
+          "openedTokens": 322,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 10,
+          "slice_id": "slice-430958a993b6",
+          "title": "AWS Elastic Load Balancing",
+          "kind": "section",
+          "inspectTokens": 194,
+          "openedTokens": 194,
+          "tokenExactMatch": true,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "q08-wiki-418",
+      "pageId": "wiki-http-status-codes",
+      "url": "https://en.wikipedia.org/wiki/List_of_HTTP_status_codes",
+      "question": "What is HTTP status code 418?",
+      "fullPageTokens": 9595,
+      "inspectSliceCount": 29,
+      "inspectCappedAt200": true,
+      "allTokenCountsExact": true,
+      "byK": {
+        "top1": {
+          "slicesOpened": 1,
+          "openedTokens": 1337,
+          "reductionPercent": 86.1,
+          "answerFound": true,
+          "tokensToFirstAnswer": 1337,
+          "firstRelevantRank": 1,
+          "relevantCount": 1
+        },
+        "top3": {
+          "slicesOpened": 3,
+          "openedTokens": 2029,
+          "reductionPercent": 78.9,
+          "answerFound": true,
+          "tokensToFirstAnswer": 1337,
+          "firstRelevantRank": 1,
+          "relevantCount": 2
+        },
+        "top5": {
+          "slicesOpened": 5,
+          "openedTokens": 3188,
+          "reductionPercent": 66.8,
+          "answerFound": true,
+          "tokensToFirstAnswer": 1337,
+          "firstRelevantRank": 1,
+          "relevantCount": 2
+        },
+        "top10": {
+          "slicesOpened": 10,
+          "openedTokens": 5465,
+          "reductionPercent": 43,
+          "answerFound": true,
+          "tokensToFirstAnswer": 1337,
+          "firstRelevantRank": 1,
+          "relevantCount": 2
+        }
+      },
+      "openedSlices": [
+        {
+          "rank": 1,
+          "slice_id": "slice-fdfa042ef1e6",
+          "title": "References",
+          "kind": "section",
+          "inspectTokens": 1337,
+          "openedTokens": 1337,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "slice_id": "slice-e080265cb0b8",
+          "title": "External links",
+          "kind": "section",
+          "inspectTokens": 322,
+          "openedTokens": 322,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 3,
+          "slice_id": "slice-59245325e2cf",
+          "title": "4xx client error",
+          "kind": "section",
+          "inspectTokens": 370,
+          "openedTokens": 370,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 4,
+          "slice_id": "slice-94363de5fe2d",
+          "title": "nginx",
+          "kind": "section",
+          "inspectTokens": 178,
+          "openedTokens": 178,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 5,
+          "slice_id": "slice-fec1ee86902d",
+          "title": "3xx redirection",
+          "kind": "section",
+          "inspectTokens": 981,
+          "openedTokens": 981,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 6,
+          "slice_id": "slice-ab4a0e3dd18f",
+          "title": "1xx informational response",
+          "kind": "section",
+          "inspectTokens": 395,
+          "openedTokens": 395,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 7,
+          "slice_id": "slice-0cace1ddb758",
+          "title": "4xx client error",
+          "kind": "section",
+          "inspectTokens": 844,
+          "openedTokens": 844,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 8,
+          "slice_id": "slice-5a3a7336b567",
+          "title": "Miscellaneous",
+          "kind": "section",
+          "inspectTokens": 164,
+          "openedTokens": 164,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 9,
+          "slice_id": "slice-a476a5a9a97b",
+          "title": "Twitter",
+          "kind": "section",
+          "inspectTokens": 86,
+          "openedTokens": 86,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 10,
+          "slice_id": "slice-758af8159034",
+          "title": "References",
+          "kind": "section",
+          "inspectTokens": 788,
+          "openedTokens": 788,
+          "tokenExactMatch": true,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "q09-py-gather",
+      "pageId": "python-asyncio-docs",
+      "url": "https://docs.python.org/3/library/asyncio-task.html",
+      "question": "How does asyncio.gather handle exceptions when return_exceptions is True?",
+      "fullPageTokens": 10581,
+      "inspectSliceCount": 25,
+      "inspectCappedAt200": true,
+      "allTokenCountsExact": true,
+      "byK": {
+        "top1": {
+          "slicesOpened": 1,
+          "openedTokens": 719,
+          "reductionPercent": 93.2,
+          "answerFound": true,
+          "tokensToFirstAnswer": 719,
+          "firstRelevantRank": 1,
+          "relevantCount": 1
+        },
+        "top3": {
+          "slicesOpened": 3,
+          "openedTokens": 2079,
+          "reductionPercent": 80.4,
+          "answerFound": true,
+          "tokensToFirstAnswer": 719,
+          "firstRelevantRank": 1,
+          "relevantCount": 1
+        },
+        "top5": {
+          "slicesOpened": 5,
+          "openedTokens": 2543,
+          "reductionPercent": 76,
+          "answerFound": true,
+          "tokensToFirstAnswer": 719,
+          "firstRelevantRank": 1,
+          "relevantCount": 1
+        },
+        "top10": {
+          "slicesOpened": 10,
+          "openedTokens": 4916,
+          "reductionPercent": 53.5,
+          "answerFound": true,
+          "tokensToFirstAnswer": 719,
+          "firstRelevantRank": 1,
+          "relevantCount": 1
+        }
+      },
+      "openedSlices": [
+        {
+          "rank": 1,
+          "slice_id": "slice-b9aef1503689",
+          "title": "Running tasks concurrently",
+          "kind": "section",
+          "inspectTokens": 719,
+          "openedTokens": 719,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "slice_id": "slice-df4e1b9a39c8",
+          "title": "Task object",
+          "kind": "section",
+          "inspectTokens": 873,
+          "openedTokens": 873,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 3,
+          "slice_id": "slice-7159d8cd08f8",
+          "title": "Awaitables",
+          "kind": "section",
+          "inspectTokens": 487,
+          "openedTokens": 487,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 4,
+          "slice_id": "slice-7c14bf0a220b",
+          "title": "Sources of cancellation",
+          "kind": "section",
+          "inspectTokens": 222,
+          "openedTokens": 222,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 5,
+          "slice_id": "slice-339b147a1779",
+          "title": "Suppressing cancellation",
+          "kind": "section",
+          "inspectTokens": 242,
+          "openedTokens": 242,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 6,
+          "slice_id": "slice-5e1c23f45da0",
+          "title": "Running in threads",
+          "kind": "section",
+          "inspectTokens": 504,
+          "openedTokens": 504,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 7,
+          "slice_id": "slice-7afcee19d8b0",
+          "title": "Creating tasks",
+          "kind": "section",
+          "inspectTokens": 528,
+          "openedTokens": 528,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 8,
+          "slice_id": "slice-cb241665fb9b",
+          "title": "Waiting primitives",
+          "kind": "section",
+          "inspectTokens": 832,
+          "openedTokens": 832,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 9,
+          "slice_id": "slice-d078e062d1bf",
+          "title": "Task groups",
+          "kind": "section",
+          "inspectTokens": 388,
+          "openedTokens": 388,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 10,
+          "slice_id": "slice-8969fd9bcfda",
+          "title": "Introspection",
+          "kind": "section",
+          "inspectTokens": 121,
+          "openedTokens": 121,
+          "tokenExactMatch": true,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "q10-py-create-task",
+      "pageId": "python-asyncio-docs",
+      "url": "https://docs.python.org/3/library/asyncio-task.html",
+      "question": "How do you wrap a coroutine into a Task in asyncio?",
+      "fullPageTokens": 10581,
+      "inspectSliceCount": 25,
+      "inspectCappedAt200": true,
+      "allTokenCountsExact": true,
+      "byK": {
+        "top1": {
+          "slicesOpened": 1,
+          "openedTokens": 861,
+          "reductionPercent": 91.9,
+          "answerFound": false,
+          "tokensToFirstAnswer": null,
+          "firstRelevantRank": null,
+          "relevantCount": 0
+        },
+        "top3": {
+          "slicesOpened": 3,
+          "openedTokens": 1611,
+          "reductionPercent": 84.8,
+          "answerFound": true,
+          "tokensToFirstAnswer": 1389,
+          "firstRelevantRank": 2,
+          "relevantCount": 1
+        },
+        "top5": {
+          "slicesOpened": 5,
+          "openedTokens": 2270,
+          "reductionPercent": 78.5,
+          "answerFound": true,
+          "tokensToFirstAnswer": 1389,
+          "firstRelevantRank": 2,
+          "relevantCount": 1
+        },
+        "top10": {
+          "slicesOpened": 10,
+          "openedTokens": 5075,
+          "reductionPercent": 52,
+          "answerFound": true,
+          "tokensToFirstAnswer": 1389,
+          "firstRelevantRank": 2,
+          "relevantCount": 5
+        }
+      },
+      "openedSlices": [
+        {
+          "rank": 1,
+          "slice_id": "slice-9eb599974208",
+          "title": "Timeouts",
+          "kind": "section",
+          "inspectTokens": 861,
+          "openedTokens": 861,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 2,
+          "slice_id": "slice-7afcee19d8b0",
+          "title": "Creating tasks",
+          "kind": "section",
+          "inspectTokens": 528,
+          "openedTokens": 528,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 3,
+          "slice_id": "slice-7c14bf0a220b",
+          "title": "Sources of cancellation",
+          "kind": "section",
+          "inspectTokens": 222,
+          "openedTokens": 222,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 4,
+          "slice_id": "slice-3a3587e9b308",
+          "title": "Waiting for a cancelled task",
+          "kind": "section",
+          "inspectTokens": 155,
+          "openedTokens": 155,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 5,
+          "slice_id": "slice-5e1c23f45da0",
+          "title": "Running in threads",
+          "kind": "section",
+          "inspectTokens": 504,
+          "openedTokens": 504,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 6,
+          "slice_id": "slice-7159d8cd08f8",
+          "title": "Awaitables",
+          "kind": "section",
+          "inspectTokens": 487,
+          "openedTokens": 487,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 7,
+          "slice_id": "slice-100e7cfac7ce",
+          "title": "Task object",
+          "kind": "section",
+          "inspectTokens": 764,
+          "openedTokens": 764,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 8,
+          "slice_id": "slice-e62f141d8c74",
+          "title": "Task cancellation",
+          "kind": "section",
+          "inspectTokens": 389,
+          "openedTokens": 389,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 9,
+          "slice_id": "slice-df4e1b9a39c8",
+          "title": "Task object",
+          "kind": "section",
+          "inspectTokens": 873,
+          "openedTokens": 873,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 10,
+          "slice_id": "slice-fdac6cad8f0f",
+          "title": "Eager task factory",
+          "kind": "section",
+          "inspectTokens": 292,
+          "openedTokens": 292,
+          "tokenExactMatch": true,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "q11-sqlite-fk",
+      "pageId": "sqlite-faq",
+      "url": "https://www.sqlite.org/faq.html",
+      "question": "Does SQLite support foreign key constraints?",
+      "fullPageTokens": 5546,
+      "inspectSliceCount": 8,
+      "inspectCappedAt200": true,
+      "allTokenCountsExact": true,
+      "byK": {
+        "top1": {
+          "slicesOpened": 1,
+          "openedTokens": 843,
+          "reductionPercent": 84.8,
+          "answerFound": true,
+          "tokensToFirstAnswer": 843,
+          "firstRelevantRank": 1,
+          "relevantCount": 1
+        },
+        "top3": {
+          "slicesOpened": 3,
+          "openedTokens": 2641,
+          "reductionPercent": 52.4,
+          "answerFound": true,
+          "tokensToFirstAnswer": 843,
+          "firstRelevantRank": 1,
+          "relevantCount": 2
+        },
+        "top5": {
+          "slicesOpened": 5,
+          "openedTokens": 4132,
+          "reductionPercent": 25.5,
+          "answerFound": true,
+          "tokensToFirstAnswer": 843,
+          "firstRelevantRank": 1,
+          "relevantCount": 2
+        },
+        "top10": {
+          "slicesOpened": 8,
+          "openedTokens": 5878,
+          "reductionPercent": -6,
+          "answerFound": true,
+          "tokensToFirstAnswer": 843,
+          "firstRelevantRank": 1,
+          "relevantCount": 2
+        }
+      },
+      "openedSlices": [
+        {
+          "rank": 1,
+          "slice_id": "slice-d0a11e2fde2c",
+          "title": "SQLite Frequently Asked Questions",
+          "kind": "section",
+          "inspectTokens": 843,
+          "openedTokens": 843,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "slice_id": "slice-75eb3092380e",
+          "title": "SQLite Frequently Asked Questions",
+          "kind": "section",
+          "inspectTokens": 906,
+          "openedTokens": 906,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 3,
+          "slice_id": "slice-103199aec05b",
+          "title": "SQLite Frequently Asked Questions",
+          "kind": "section",
+          "inspectTokens": 892,
+          "openedTokens": 892,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 4,
+          "slice_id": "slice-1d6157d890f6",
+          "title": "SQLite Frequently Asked Questions",
+          "kind": "section",
+          "inspectTokens": 860,
+          "openedTokens": 860,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 5,
+          "slice_id": "slice-3775d5f072e0",
+          "title": "SQLite Frequently Asked Questions",
+          "kind": "section",
+          "inspectTokens": 631,
+          "openedTokens": 631,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 6,
+          "slice_id": "slice-79a83d7506bf",
+          "title": "SQLite Frequently Asked Questions",
+          "kind": "section",
+          "inspectTokens": 672,
+          "openedTokens": 672,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 7,
+          "slice_id": "slice-32fa11502656",
+          "title": "SQLite Frequently Asked Questions",
+          "kind": "section",
+          "inspectTokens": 226,
+          "openedTokens": 226,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 8,
+          "slice_id": "slice-3b968b405065",
+          "title": "SQLite Frequently Asked Questions",
+          "kind": "section",
+          "inspectTokens": 848,
+          "openedTokens": 848,
+          "tokenExactMatch": true,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "q12-sqlite-thread",
+      "pageId": "sqlite-faq",
+      "url": "https://www.sqlite.org/faq.html",
+      "question": "Is SQLite threadsafe?",
+      "fullPageTokens": 5546,
+      "inspectSliceCount": 8,
+      "inspectCappedAt200": true,
+      "allTokenCountsExact": true,
+      "byK": {
+        "top1": {
+          "slicesOpened": 1,
+          "openedTokens": 860,
+          "reductionPercent": 84.5,
+          "answerFound": true,
+          "tokensToFirstAnswer": 860,
+          "firstRelevantRank": 1,
+          "relevantCount": 1
+        },
+        "top3": {
+          "slicesOpened": 3,
+          "openedTokens": 2397,
+          "reductionPercent": 56.8,
+          "answerFound": true,
+          "tokensToFirstAnswer": 860,
+          "firstRelevantRank": 1,
+          "relevantCount": 2
+        },
+        "top5": {
+          "slicesOpened": 5,
+          "openedTokens": 3912,
+          "reductionPercent": 29.5,
+          "answerFound": true,
+          "tokensToFirstAnswer": 860,
+          "firstRelevantRank": 1,
+          "relevantCount": 2
+        },
+        "top10": {
+          "slicesOpened": 8,
+          "openedTokens": 5878,
+          "reductionPercent": -6,
+          "answerFound": true,
+          "tokensToFirstAnswer": 860,
+          "firstRelevantRank": 1,
+          "relevantCount": 2
+        }
+      },
+      "openedSlices": [
+        {
+          "rank": 1,
+          "slice_id": "slice-1d6157d890f6",
+          "title": "SQLite Frequently Asked Questions",
+          "kind": "section",
+          "inspectTokens": 860,
+          "openedTokens": 860,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "slice_id": "slice-75eb3092380e",
+          "title": "SQLite Frequently Asked Questions",
+          "kind": "section",
+          "inspectTokens": 906,
+          "openedTokens": 906,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 3,
+          "slice_id": "slice-3775d5f072e0",
+          "title": "SQLite Frequently Asked Questions",
+          "kind": "section",
+          "inspectTokens": 631,
+          "openedTokens": 631,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 4,
+          "slice_id": "slice-d0a11e2fde2c",
+          "title": "SQLite Frequently Asked Questions",
+          "kind": "section",
+          "inspectTokens": 843,
+          "openedTokens": 843,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 5,
+          "slice_id": "slice-79a83d7506bf",
+          "title": "SQLite Frequently Asked Questions",
+          "kind": "section",
+          "inspectTokens": 672,
+          "openedTokens": 672,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 6,
+          "slice_id": "slice-103199aec05b",
+          "title": "SQLite Frequently Asked Questions",
+          "kind": "section",
+          "inspectTokens": 892,
+          "openedTokens": 892,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 7,
+          "slice_id": "slice-3b968b405065",
+          "title": "SQLite Frequently Asked Questions",
+          "kind": "section",
+          "inspectTokens": 848,
+          "openedTokens": 848,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 8,
+          "slice_id": "slice-32fa11502656",
+          "title": "SQLite Frequently Asked Questions",
+          "kind": "section",
+          "inspectTokens": 226,
+          "openedTokens": 226,
+          "tokenExactMatch": true,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "q13-cf-memory",
+      "pageId": "cloudflare-workers-limits",
+      "url": "https://developers.cloudflare.com/workers/platform/limits/",
+      "question": "What is the memory limit for a Cloudflare Worker isolate?",
+      "fullPageTokens": 4527,
+      "inspectSliceCount": 30,
+      "inspectCappedAt200": true,
+      "allTokenCountsExact": true,
+      "byK": {
+        "top1": {
+          "slicesOpened": 1,
+          "openedTokens": 102,
+          "reductionPercent": 97.7,
+          "answerFound": true,
+          "tokensToFirstAnswer": 102,
+          "firstRelevantRank": 1,
+          "relevantCount": 1
+        },
+        "top3": {
+          "slicesOpened": 3,
+          "openedTokens": 640,
+          "reductionPercent": 85.9,
+          "answerFound": true,
+          "tokensToFirstAnswer": 102,
+          "firstRelevantRank": 1,
+          "relevantCount": 1
+        },
+        "top5": {
+          "slicesOpened": 5,
+          "openedTokens": 1309,
+          "reductionPercent": 71.1,
+          "answerFound": true,
+          "tokensToFirstAnswer": 102,
+          "firstRelevantRank": 1,
+          "relevantCount": 2
+        },
+        "top10": {
+          "slicesOpened": 10,
+          "openedTokens": 2290,
+          "reductionPercent": 49.4,
+          "answerFound": true,
+          "tokensToFirstAnswer": 102,
+          "firstRelevantRank": 1,
+          "relevantCount": 2
+        }
+      },
+      "openedSlices": [
+        {
+          "rank": 1,
+          "slice_id": "slice-6949ffd7e814",
+          "title": "Memory",
+          "kind": "section",
+          "inspectTokens": 102,
+          "openedTokens": 102,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "slice_id": "slice-73dd293c44c7",
+          "title": "Error: exceeded memory limit",
+          "kind": "section",
+          "inspectTokens": 256,
+          "openedTokens": 256,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 3,
+          "slice_id": "slice-23f7b6fc016f",
+          "title": "CPU time",
+          "kind": "section",
+          "inspectTokens": 282,
+          "openedTokens": 282,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 4,
+          "slice_id": "slice-9d38348433d7",
+          "title": "Account plan limits",
+          "kind": "section",
+          "inspectTokens": 307,
+          "openedTokens": 307,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 5,
+          "slice_id": "slice-c9fa57db383f",
+          "title": "Simultaneous open connections",
+          "kind": "section",
+          "inspectTokens": 362,
+          "openedTokens": 362,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 6,
+          "slice_id": "slice-d777583bacde",
+          "title": "Worker size",
+          "kind": "section",
+          "inspectTokens": 177,
+          "openedTokens": 177,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 7,
+          "slice_id": "slice-33e5416ca75f",
+          "title": "Worker startup time",
+          "kind": "section",
+          "inspectTokens": 273,
+          "openedTokens": 273,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 8,
+          "slice_id": "slice-ddf1670b1d7f",
+          "title": "Subrequests",
+          "kind": "section",
+          "inspectTokens": 201,
+          "openedTokens": 201,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 9,
+          "slice_id": "slice-661c07e2b374",
+          "title": "Daily requests",
+          "kind": "section",
+          "inspectTokens": 125,
+          "openedTokens": 125,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 10,
+          "slice_id": "slice-4321f8703eaf",
+          "title": "Error: exceeded CPU time limit",
+          "kind": "section",
+          "inspectTokens": 205,
+          "openedTokens": 205,
+          "tokenExactMatch": true,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "q14-cf-cpu",
+      "pageId": "cloudflare-workers-limits",
+      "url": "https://developers.cloudflare.com/workers/platform/limits/",
+      "question": "What is the CPU time limit for Cloudflare Workers?",
+      "fullPageTokens": 4527,
+      "inspectSliceCount": 30,
+      "inspectCappedAt200": true,
+      "allTokenCountsExact": true,
+      "byK": {
+        "top1": {
+          "slicesOpened": 1,
+          "openedTokens": 150,
+          "reductionPercent": 96.7,
+          "answerFound": true,
+          "tokensToFirstAnswer": 150,
+          "firstRelevantRank": 1,
+          "relevantCount": 1
+        },
+        "top3": {
+          "slicesOpened": 3,
+          "openedTokens": 637,
+          "reductionPercent": 85.9,
+          "answerFound": true,
+          "tokensToFirstAnswer": 150,
+          "firstRelevantRank": 1,
+          "relevantCount": 3
+        },
+        "top5": {
+          "slicesOpened": 5,
+          "openedTokens": 1005,
+          "reductionPercent": 77.8,
+          "answerFound": true,
+          "tokensToFirstAnswer": 150,
+          "firstRelevantRank": 1,
+          "relevantCount": 5
+        },
+        "top10": {
+          "slicesOpened": 10,
+          "openedTokens": 1898,
+          "reductionPercent": 58.1,
+          "answerFound": true,
+          "tokensToFirstAnswer": 150,
+          "firstRelevantRank": 1,
+          "relevantCount": 9
+        }
+      },
+      "openedSlices": [
+        {
+          "rank": 1,
+          "slice_id": "slice-3a8b47866f3c",
+          "title": "Increasing the CPU time limit",
+          "kind": "section",
+          "inspectTokens": 150,
+          "openedTokens": 150,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "slice_id": "slice-4321f8703eaf",
+          "title": "Error: exceeded CPU time limit",
+          "kind": "section",
+          "inspectTokens": 205,
+          "openedTokens": 205,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 3,
+          "slice_id": "slice-23f7b6fc016f",
+          "title": "CPU time",
+          "kind": "section",
+          "inspectTokens": 282,
+          "openedTokens": 282,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 4,
+          "slice_id": "slice-b6d395660677",
+          "title": "Monitoring CPU usage",
+          "kind": "section",
+          "inspectTokens": 59,
+          "openedTokens": 59,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 5,
+          "slice_id": "slice-81c3d62cf10c",
+          "title": "Wall time limits by invocation type",
+          "kind": "section",
+          "inspectTokens": 309,
+          "openedTokens": 309,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 6,
+          "slice_id": "slice-33e5416ca75f",
+          "title": "Worker startup time",
+          "kind": "section",
+          "inspectTokens": 273,
+          "openedTokens": 273,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 7,
+          "slice_id": "slice-874e2802a483",
+          "title": "Unbound and Bundled plan limits",
+          "kind": "section",
+          "inspectTokens": 117,
+          "openedTokens": 117,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 8,
+          "slice_id": "slice-8b905bb89aaa",
+          "title": "Spending limits",
+          "kind": "section",
+          "inspectTokens": 44,
+          "openedTokens": 44,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 9,
+          "slice_id": "slice-9d38348433d7",
+          "title": "Account plan limits",
+          "kind": "section",
+          "inspectTokens": 307,
+          "openedTokens": 307,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 10,
+          "slice_id": "slice-42136f4f4272",
+          "title": "Duration",
+          "kind": "section",
+          "inspectTokens": 152,
+          "openedTokens": 152,
+          "tokenExactMatch": true,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "q15-go-errors",
+      "pageId": "go-effective-go",
+      "url": "https://go.dev/doc/effective_go",
+      "question": "How does Go handle errors using the error interface?",
+      "fullPageTokens": 22743,
+      "inspectSliceCount": 58,
+      "inspectCappedAt200": true,
+      "allTokenCountsExact": true,
+      "byK": {
+        "top1": {
+          "slicesOpened": 1,
+          "openedTokens": 843,
+          "reductionPercent": 96.3,
+          "answerFound": true,
+          "tokensToFirstAnswer": 843,
+          "firstRelevantRank": 1,
+          "relevantCount": 1
+        },
+        "top3": {
+          "slicesOpened": 3,
+          "openedTokens": 1593,
+          "reductionPercent": 93,
+          "answerFound": true,
+          "tokensToFirstAnswer": 843,
+          "firstRelevantRank": 1,
+          "relevantCount": 2
+        },
+        "top5": {
+          "slicesOpened": 5,
+          "openedTokens": 2779,
+          "reductionPercent": 87.8,
+          "answerFound": true,
+          "tokensToFirstAnswer": 843,
+          "firstRelevantRank": 1,
+          "relevantCount": 2
+        },
+        "top10": {
+          "slicesOpened": 10,
+          "openedTokens": 5504,
+          "reductionPercent": 75.8,
+          "answerFound": true,
+          "tokensToFirstAnswer": 843,
+          "firstRelevantRank": 1,
+          "relevantCount": 2
+        }
+      },
+      "openedSlices": [
+        {
+          "rank": 1,
+          "slice_id": "slice-677c83200608",
+          "title": "Recover",
+          "kind": "section",
+          "inspectTokens": 843,
+          "openedTokens": 843,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "slice_id": "slice-cb8c2f0b0ffd",
+          "title": "Errors",
+          "kind": "section",
+          "inspectTokens": 599,
+          "openedTokens": 599,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 3,
+          "slice_id": "slice-5017799d4d17",
+          "title": "Recover",
+          "kind": "section",
+          "inspectTokens": 151,
+          "openedTokens": 151,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 4,
+          "slice_id": "slice-e4957212fbfa",
+          "title": "Panic",
+          "kind": "section",
+          "inspectTokens": 355,
+          "openedTokens": 355,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 5,
+          "slice_id": "slice-dda02aca9216",
+          "title": "Embedding",
+          "kind": "section",
+          "inspectTokens": 831,
+          "openedTokens": 831,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 6,
+          "slice_id": "slice-38ba5c59d2a6",
+          "title": "Unused imports and variables",
+          "kind": "section",
+          "inspectTokens": 351,
+          "openedTokens": 351,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 7,
+          "slice_id": "slice-44b142120dd0",
+          "title": "Interface conversions and type assertions",
+          "kind": "section",
+          "inspectTokens": 509,
+          "openedTokens": 509,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 8,
+          "slice_id": "slice-2ebcde2acd41",
+          "title": "Channels",
+          "kind": "section",
+          "inspectTokens": 831,
+          "openedTokens": 831,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 9,
+          "slice_id": "slice-67030e54c677",
+          "title": "Interface checks",
+          "kind": "section",
+          "inspectTokens": 505,
+          "openedTokens": 505,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 10,
+          "slice_id": "slice-b86ae991e63b",
+          "title": "Pointers vs. Values",
+          "kind": "section",
+          "inspectTokens": 529,
+          "openedTokens": 529,
+          "tokenExactMatch": true,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "q16-go-defer",
+      "pageId": "go-effective-go",
+      "url": "https://go.dev/doc/effective_go",
+      "question": "How does the defer statement work in Go?",
+      "fullPageTokens": 22743,
+      "inspectSliceCount": 58,
+      "inspectCappedAt200": true,
+      "allTokenCountsExact": true,
+      "byK": {
+        "top1": {
+          "slicesOpened": 1,
+          "openedTokens": 735,
+          "reductionPercent": 96.8,
+          "answerFound": true,
+          "tokensToFirstAnswer": 735,
+          "firstRelevantRank": 1,
+          "relevantCount": 1
+        },
+        "top3": {
+          "slicesOpened": 3,
+          "openedTokens": 1971,
+          "reductionPercent": 91.3,
+          "answerFound": true,
+          "tokensToFirstAnswer": 735,
+          "firstRelevantRank": 1,
+          "relevantCount": 2
+        },
+        "top5": {
+          "slicesOpened": 5,
+          "openedTokens": 2595,
+          "reductionPercent": 88.6,
+          "answerFound": true,
+          "tokensToFirstAnswer": 735,
+          "firstRelevantRank": 1,
+          "relevantCount": 2
+        },
+        "top10": {
+          "slicesOpened": 10,
+          "openedTokens": 4420,
+          "reductionPercent": 80.6,
+          "answerFound": true,
+          "tokensToFirstAnswer": 735,
+          "firstRelevantRank": 1,
+          "relevantCount": 2
+        }
+      },
+      "openedSlices": [
+        {
+          "rank": 1,
+          "slice_id": "slice-8861f0b047f7",
+          "title": "Defer",
+          "kind": "section",
+          "inspectTokens": 735,
+          "openedTokens": 735,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "slice_id": "slice-677c83200608",
+          "title": "Recover",
+          "kind": "section",
+          "inspectTokens": 843,
+          "openedTokens": 843,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 3,
+          "slice_id": "slice-46f6ebe0d2e6",
+          "title": "Allocation with new",
+          "kind": "section",
+          "inspectTokens": 393,
+          "openedTokens": 393,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 4,
+          "slice_id": "slice-3a9e810d82ca",
+          "title": "Conversions",
+          "kind": "section",
+          "inspectTokens": 339,
+          "openedTokens": 339,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 5,
+          "slice_id": "slice-6284c0b2166f",
+          "title": "If",
+          "kind": "section",
+          "inspectTokens": 285,
+          "openedTokens": 285,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 6,
+          "slice_id": "slice-b5564132b825",
+          "title": "For",
+          "kind": "section",
+          "inspectTokens": 572,
+          "openedTokens": 572,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 7,
+          "slice_id": "slice-30846692939e",
+          "title": "Semicolons",
+          "kind": "section",
+          "inspectTokens": 337,
+          "openedTokens": 337,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 8,
+          "slice_id": "slice-98710ecc051c",
+          "title": "Redeclaration and reassignment",
+          "kind": "section",
+          "inspectTokens": 301,
+          "openedTokens": 301,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 9,
+          "slice_id": "slice-44b142120dd0",
+          "title": "Interface conversions and type assertions",
+          "kind": "section",
+          "inspectTokens": 509,
+          "openedTokens": 509,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 10,
+          "slice_id": "slice-7f508826b0c5",
+          "title": "Control structures",
+          "kind": "section",
+          "inspectTokens": 106,
+          "openedTokens": 106,
+          "tokenExactMatch": true,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "q17-express-router",
+      "pageId": "express-routing",
+      "url": "https://expressjs.com/en/guide/routing.html",
+      "question": "How do you use express.Router to create modular route handlers?",
+      "fullPageTokens": 3220,
+      "inspectSliceCount": 18,
+      "inspectCappedAt200": true,
+      "allTokenCountsExact": true,
+      "byK": {
+        "top1": {
+          "slicesOpened": 1,
+          "openedTokens": 321,
+          "reductionPercent": 90,
+          "answerFound": true,
+          "tokensToFirstAnswer": 321,
+          "firstRelevantRank": 1,
+          "relevantCount": 1
+        },
+        "top3": {
+          "slicesOpened": 3,
+          "openedTokens": 1036,
+          "reductionPercent": 67.8,
+          "answerFound": true,
+          "tokensToFirstAnswer": 321,
+          "firstRelevantRank": 1,
+          "relevantCount": 1
+        },
+        "top5": {
+          "slicesOpened": 5,
+          "openedTokens": 1443,
+          "reductionPercent": 55.2,
+          "answerFound": true,
+          "tokensToFirstAnswer": 321,
+          "firstRelevantRank": 1,
+          "relevantCount": 1
+        },
+        "top10": {
+          "slicesOpened": 10,
+          "openedTokens": 1956,
+          "reductionPercent": 39.3,
+          "answerFound": true,
+          "tokensToFirstAnswer": 321,
+          "firstRelevantRank": 1,
+          "relevantCount": 1
+        }
+      },
+      "openedSlices": [
+        {
+          "rank": 1,
+          "slice_id": "slice-a8e07577f984",
+          "title": "express.Router",
+          "kind": "section",
+          "inspectTokens": 321,
+          "openedTokens": 321,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "slice_id": "slice-cdf1b92ead4e",
+          "title": "app.route()",
+          "kind": "section",
+          "inspectTokens": 139,
+          "openedTokens": 139,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 3,
+          "slice_id": "slice-3ec1c84c13ec",
+          "title": "Route handlers",
+          "kind": "section",
+          "inspectTokens": 576,
+          "openedTokens": 576,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 4,
+          "slice_id": "slice-c2ac42667ecf",
+          "title": "Optional segments",
+          "kind": "section",
+          "inspectTokens": 358,
+          "openedTokens": 358,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 5,
+          "slice_id": "slice-0cae7db8d83b",
+          "title": "Note",
+          "kind": "section",
+          "inspectTokens": 49,
+          "openedTokens": 49,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 6,
+          "slice_id": "slice-fc9038a02ee1",
+          "title": "Caution",
+          "kind": "section",
+          "inspectTokens": 39,
+          "openedTokens": 39,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 7,
+          "slice_id": "slice-17516e543d44",
+          "title": "Caution",
+          "kind": "section",
+          "inspectTokens": 49,
+          "openedTokens": 49,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 8,
+          "slice_id": "slice-0726d5308a72",
+          "title": "Regular expressions",
+          "kind": "section",
+          "inspectTokens": 92,
+          "openedTokens": 92,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 9,
+          "slice_id": "slice-38de046edc3c",
+          "title": "Routing · Express.js",
+          "kind": "section",
+          "inspectTokens": 288,
+          "openedTokens": 288,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 10,
+          "slice_id": "slice-e4c21afeadf6",
+          "title": "Route paths",
+          "kind": "section",
+          "inspectTokens": 45,
+          "openedTokens": 45,
+          "tokenExactMatch": true,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "q18-bash-z",
+      "pageId": "gnu-bash-ref",
+      "url": "https://www.gnu.org/software/bash/manual/html_node/Bash-Conditional-Expressions.html",
+      "question": "What does the -z conditional expression test in Bash?",
+      "fullPageTokens": 1058,
+      "inspectSliceCount": 2,
+      "inspectCappedAt200": true,
+      "allTokenCountsExact": true,
+      "byK": {
+        "top1": {
+          "slicesOpened": 1,
+          "openedTokens": 913,
+          "reductionPercent": 13.7,
+          "answerFound": true,
+          "tokensToFirstAnswer": 913,
+          "firstRelevantRank": 1,
+          "relevantCount": 1
+        },
+        "top3": {
+          "slicesOpened": 2,
+          "openedTokens": 1101,
+          "reductionPercent": -4.1,
+          "answerFound": true,
+          "tokensToFirstAnswer": 913,
+          "firstRelevantRank": 1,
+          "relevantCount": 1
+        },
+        "top5": {
+          "slicesOpened": 2,
+          "openedTokens": 1101,
+          "reductionPercent": -4.1,
+          "answerFound": true,
+          "tokensToFirstAnswer": 913,
+          "firstRelevantRank": 1,
+          "relevantCount": 1
+        },
+        "top10": {
+          "slicesOpened": 2,
+          "openedTokens": 1101,
+          "reductionPercent": -4.1,
+          "answerFound": true,
+          "tokensToFirstAnswer": 913,
+          "firstRelevantRank": 1,
+          "relevantCount": 1
+        }
+      },
+      "openedSlices": [
+        {
+          "rank": 1,
+          "slice_id": "slice-ae92328d17c4",
+          "title": "6.4 Bash Conditional Expressions",
+          "kind": "section",
+          "inspectTokens": 913,
+          "openedTokens": 913,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "slice_id": "slice-0629a373cebf",
+          "title": "6.4 Bash Conditional Expressions",
+          "kind": "section",
+          "inspectTokens": 188,
+          "openedTokens": 188,
+          "tokenExactMatch": true,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "q19-owasp-dns",
+      "pageId": "owasp-ssrf",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html",
+      "question": "How can DNS rebinding affect SSRF defenses?",
+      "fullPageTokens": 5019,
+      "inspectSliceCount": 24,
+      "inspectCappedAt200": true,
+      "allTokenCountsExact": true,
+      "byK": {
+        "top1": {
+          "slicesOpened": 1,
+          "openedTokens": 81,
+          "reductionPercent": 98.4,
+          "answerFound": false,
+          "tokensToFirstAnswer": null,
+          "firstRelevantRank": null,
+          "relevantCount": 0
+        },
+        "top3": {
+          "slicesOpened": 3,
+          "openedTokens": 1548,
+          "reductionPercent": 69.2,
+          "answerFound": true,
+          "tokensToFirstAnswer": 963,
+          "firstRelevantRank": 2,
+          "relevantCount": 2
+        },
+        "top5": {
+          "slicesOpened": 5,
+          "openedTokens": 2125,
+          "reductionPercent": 57.7,
+          "answerFound": true,
+          "tokensToFirstAnswer": 963,
+          "firstRelevantRank": 2,
+          "relevantCount": 4
+        },
+        "top10": {
+          "slicesOpened": 10,
+          "openedTokens": 2774,
+          "reductionPercent": 44.7,
+          "answerFound": true,
+          "tokensToFirstAnswer": 963,
+          "firstRelevantRank": 2,
+          "relevantCount": 4
+        }
+      },
+      "openedSlices": [
+        {
+          "rank": 1,
+          "slice_id": "slice-7cfb145e8a1e",
+          "title": "Cases",
+          "kind": "section",
+          "inspectTokens": 81,
+          "openedTokens": 81,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 2,
+          "slice_id": "slice-2e2a084bf7b0",
+          "title": "Domain name",
+          "kind": "section",
+          "inspectTokens": 882,
+          "openedTokens": 882,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 3,
+          "slice_id": "slice-610711e23b88",
+          "title": "Application layer",
+          "kind": "section",
+          "inspectTokens": 585,
+          "openedTokens": 585,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 4,
+          "slice_id": "slice-27e38255f7aa",
+          "title": "Domain name",
+          "kind": "section",
+          "inspectTokens": 354,
+          "openedTokens": 354,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 5,
+          "slice_id": "slice-7ece9332d77e",
+          "title": "Challenges in blocking URLs at application layer",
+          "kind": "section",
+          "inspectTokens": 223,
+          "openedTokens": 223,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 6,
+          "slice_id": "slice-bd850ad9cc0f",
+          "title": "Overview of a SSRF common flow",
+          "kind": "section",
+          "inspectTokens": 125,
+          "openedTokens": 125,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 7,
+          "slice_id": "slice-714d0cc253c0",
+          "title": "Example",
+          "kind": "section",
+          "inspectTokens": 165,
+          "openedTokens": 165,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 8,
+          "slice_id": "slice-43ab9ff2967a",
+          "title": "Network layer",
+          "kind": "section",
+          "inspectTokens": 139,
+          "openedTokens": 139,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 9,
+          "slice_id": "slice-2c8ba31b4a87",
+          "title": "String",
+          "kind": "section",
+          "inspectTokens": 173,
+          "openedTokens": 173,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 10,
+          "slice_id": "slice-6ade429c36b2",
+          "title": "Semgrep Rules",
+          "kind": "section",
+          "inspectTokens": 47,
+          "openedTokens": 47,
+          "tokenExactMatch": true,
+          "relevant": false
+        }
+      ]
+    },
+    {
+      "id": "q20-w3c-scope",
+      "pageId": "w3c-html-table",
+      "url": "https://www.w3.org/WAI/tutorials/tables/one-header/",
+      "question": "When should you use the scope attribute on HTML table headers?",
+      "fullPageTokens": 808,
+      "inspectSliceCount": 4,
+      "inspectCappedAt200": true,
+      "allTokenCountsExact": true,
+      "byK": {
+        "top1": {
+          "slicesOpened": 1,
+          "openedTokens": 41,
+          "reductionPercent": 94.9,
+          "answerFound": true,
+          "tokensToFirstAnswer": 41,
+          "firstRelevantRank": 1,
+          "relevantCount": 1
+        },
+        "top3": {
+          "slicesOpened": 3,
+          "openedTokens": 580,
+          "reductionPercent": 28.2,
+          "answerFound": true,
+          "tokensToFirstAnswer": 41,
+          "firstRelevantRank": 1,
+          "relevantCount": 2
+        },
+        "top5": {
+          "slicesOpened": 4,
+          "openedTokens": 776,
+          "reductionPercent": 4,
+          "answerFound": true,
+          "tokensToFirstAnswer": 41,
+          "firstRelevantRank": 1,
+          "relevantCount": 2
+        },
+        "top10": {
+          "slicesOpened": 4,
+          "openedTokens": 776,
+          "reductionPercent": 4,
+          "answerFound": true,
+          "tokensToFirstAnswer": 41,
+          "firstRelevantRank": 1,
+          "relevantCount": 2
+        }
+      },
+      "openedSlices": [
+        {
+          "rank": 1,
+          "slice_id": "slice-816e5eb4027e",
+          "title": "Tables with One Header",
+          "kind": "section",
+          "inspectTokens": 41,
+          "openedTokens": 41,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 2,
+          "slice_id": "slice-74ec47b34850",
+          "title": "Table with ambiguous data",
+          "kind": "section",
+          "inspectTokens": 289,
+          "openedTokens": 289,
+          "tokenExactMatch": true,
+          "relevant": true
+        },
+        {
+          "rank": 3,
+          "slice_id": "slice-35aa0ca572b7",
+          "title": "Table with header cells in the first column only",
+          "kind": "section",
+          "inspectTokens": 250,
+          "openedTokens": 250,
+          "tokenExactMatch": true,
+          "relevant": false
+        },
+        {
+          "rank": 4,
+          "slice_id": "slice-ae291813a155",
+          "title": "Table with header cells in the top row only",
+          "kind": "section",
+          "inspectTokens": 196,
+          "openedTokens": 196,
+          "tokenExactMatch": true,
+          "relevant": false
+        }
+      ]
+    }
+  ]
+}

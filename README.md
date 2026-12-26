@@ -12,7 +12,7 @@ No Python service, database, browser automation, or external AI API is used.
 
 ## Prerequisites
 
-- Node.js 20+ (verified on Node.js 24.18.0)
+- **Node.js 24 LTS** (pinned in `.nvmrc`; `>=24.15.0` declared in `engines` to satisfy `jsdom@31.3.0` and its `undici@8.14.1` dependency, and `>=22` required by the official Flame `run-benchmark.sh` script). **Node.js 20 is not supported** (`jsdom@31.3.0` crashes at load due to missing `zlib.createZstdDecompress`).
 - npm 10+
 
 ## Installation
@@ -30,6 +30,12 @@ NODE_ENV=development
 FETCH_TIMEOUT_MS=10000
 FETCH_MAX_BYTES=2097152
 FETCH_MAX_REDIRECTS=3
+
+# Optional general web search provider for POST /find
+# Supported value: tavily
+# When unset, general discovery is unconfigured and returns {"results": []}.
+SEARCH_PROVIDER=
+SEARCH_API_KEY=
 ```
 
 ## Development Commands
@@ -77,10 +83,12 @@ Vite proxies `/api/*` requests from `http://localhost:5173` to `http://127.0.0.1
 
 ## Phase 7 Source Discovery & `/find`
 
-- **Discovery Priority:** (1) Benchmark-supplied `source.search_url` (fetched via SSRF-safe `fetchPage` with no fallback to other sites on failure), (2) direct public HTTP(S) URLs embedded in `query`, (3) optional configured search provider (`SEARCH_PROVIDER=tavily` + `SEARCH_API_KEY` env vars; returns `[]` when unconfigured).
+- **Discovery Priority:** (1) Benchmark-supplied `source.search_url` (fetched via SSRF-safe `fetchPage` with no fallback to other sites on failure), (2) direct public HTTP(S) URLs embedded in `query`, (3) optional configured search provider (`SEARCH_PROVIDER=tavily` + `SEARCH_API_KEY` env vars).
+- **Unconfigured Provider Behavior:** When `SEARCH_PROVIDER` / `SEARCH_API_KEY` are unset, `getSearchProviderStatus()` reports `{ configured: false, provider: null, reason: "unconfigured" }` (also supports `"missing_provider"`, `"unsupported_provider"`, `"missing_api_key"`, and `"ready"`). `POST /find` never fabricates results and returns HTTP `200` with `{"results": []}` while preserving `agent-search/1` contract compliance. Benchmark `source.search_url` and direct URL queries continue to work without any search API key.
 - **Source Ranking (`backend/src/utils/rankSources.js`):** Deduplicates by normalized URL, ranks using source-level BM25 (`title: 4`, `snippet: 3`, `urlPath: 1.5`) + query-term overlap, role-aware signals (`engineering`, `finance`, `security`, `legal`, with general fallback for arbitrary roles), freshness (`max_age_days` boosts recent dated results, penalizes stale dated results, and retains undated sources neutrally), conservative `trust` (`0.1`–`0.95`), and deterministic `why` (`<= 300` chars).
-- **Local Benchmark Smoke Check:**
+- **Official Local Benchmark Smoke Check:** Download the official starter from `https://hack.produck.dev/flame/run-benchmark.sh` (requires Bash and Node.js 22+; not committed in this repository) and run in local `MODE=check` only (do **not** submit practice/final runs during local verification):
   ```bash
+  export MODE=check
   export ENGINE_CMD="node backend/src/server.js"
   export PORT=8787
   export QUERY="https://example.com/"

@@ -129,6 +129,22 @@ function mergeLinks(blocks) {
   return links;
 }
 
+function splitLinesByLimit(text, maxChars, wrapper = (s) => s) {
+  const lines = String(text || "").split("\n");
+  const parts = [];
+  let current = "";
+  for (const line of lines) {
+    if (current && current.length + 1 + line.length > maxChars) {
+      parts.push(wrapper(current));
+      current = line;
+    } else {
+      current = current ? `${current}\n${line}` : line;
+    }
+  }
+  if (current) parts.push(wrapper(current));
+  return parts;
+}
+
 function buildSectionChunks(section, options) {
   const { targetSliceChars, maxSliceChars, overlapChars, maxOpenBytes } = options;
   const units = [];
@@ -138,7 +154,22 @@ function buildSectionChunks(section, options) {
     if (block.type === "table" && formatted.length > maxSliceChars) {
       const tableParts = splitTableByRows(block, targetSliceChars);
       units.push(...tableParts);
-    } else if (block.type === "paragraph" && formatted.length > maxSliceChars) {
+    } else if (block.type === "code" && formatted.length > maxSliceChars) {
+      const lang = block.language || "";
+      const codeParts = splitLinesByLimit(
+        block.text,
+        targetSliceChars,
+        (chunk) => `\`\`\`${lang}\n${chunk}\n\`\`\``
+      );
+      for (const part of codeParts) {
+        units.push({ ...block, formatted: part });
+      }
+    } else if (block.type === "list" && formatted.length > maxSliceChars) {
+      const listParts = splitLinesByLimit(formatted, targetSliceChars);
+      for (const part of listParts) {
+        units.push({ ...block, formatted: part });
+      }
+    } else if ((block.type === "paragraph" || block.type === "quote") && formatted.length > maxSliceChars) {
       const sentenceParts = splitBySentenceBoundary(formatted, targetSliceChars);
       for (const part of sentenceParts) {
         units.push({ ...block, formatted: part });
@@ -251,7 +282,19 @@ export function segmentContent(extractedPage, options = {}) {
 
   const rawSlices = sections.flatMap((section) => buildSectionChunks(section, config));
 
-  return rawSlices.map((slice, index) => {
+  // Deduplicate exact duplicate slice contents (length >= 40) deterministically
+  const seenContent = new Set();
+  const uniqueSlices = [];
+  for (const slice of rawSlices) {
+    const key = (slice.content || "").trim();
+    if (key.length >= 40) {
+      if (seenContent.has(key)) continue;
+      seenContent.add(key);
+    }
+    uniqueSlices.push(slice);
+  }
+
+  return uniqueSlices.map((slice, index) => {
     const position = index + 1;
     return {
       sliceId: createSliceId(sourceUrl, slice.headingPath, position, slice.content),

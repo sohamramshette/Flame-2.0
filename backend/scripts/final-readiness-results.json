@@ -1,0 +1,63 @@
+{
+  "generatedAt": "2026-12-26T13:45:05.486Z",
+  "nodeVersion": "v24.24.0",
+  "searchProviderStatus": {
+    "configured": false,
+    "provider": null,
+    "reason": "unconfigured"
+  },
+  "journeys": [
+    {
+      "name": "GET /api/health",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "name": "Direct URL Find->Inspect->Open",
+      "status": 200,
+      "pass": true,
+      "tokens": 28,
+      "exactTokenParity": true
+    },
+    {
+      "name": "Repeated /inspect cache hit",
+      "status": 200,
+      "pass": true,
+      "warmMs": 3
+    },
+    {
+      "name": "Invalid URL",
+      "status": 400,
+      "pass": true
+    },
+    {
+      "name": "Private/localhost URL blocked",
+      "status": 400,
+      "pass": true
+    },
+    {
+      "name": "Unavailable webpage",
+      "status": 502,
+      "pass": true
+    },
+    {
+      "name": "Large webpage (RFC 9110) <=200 slices",
+      "status": 200,
+      "pass": true,
+      "slices": 200,
+      "bytes": 19982,
+      "topHeading": "15.5.14. 413 Content Too Large"
+    },
+    {
+      "name": "Invalid slice_id",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "name": "Unconfigured /find empty result",
+      "status": 200,
+      "pass": true
+    }
+  ],
+  "allPassed": true
+}

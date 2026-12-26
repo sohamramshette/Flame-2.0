@@ -1,0 +1,299 @@
+{
+  "summary": {
+    "generatedAt": "2026-12-26T13:33:54.203Z",
+    "machine": {
+      "nodeVersion": "v24.24.0",
+      "platform": "darwin",
+      "arch": "arm64",
+      "cpuCount": 10,
+      "totalMemoryGb": 16
+    },
+    "endpoints": {
+      "findDirectUrl": {
+        "count": 12,
+        "minMs": 22.32,
+        "avgMs": 302,
+        "p50Ms": 27.42,
+        "p95Ms": 3094.51,
+        "maxMs": 3094.51
+      },
+      "inspectCold": {
+        "count": 12,
+        "minMs": 202.45,
+        "avgMs": 1103,
+        "p50Ms": 908.87,
+        "p95Ms": 2354.06,
+        "maxMs": 2354.06,
+        "errors": 0
+      },
+      "inspectWarm": {
+        "count": 12,
+        "minMs": 0.6,
+        "avgMs": 9.95,
+        "p50Ms": 3.38,
+        "p95Ms": 42.78,
+        "maxMs": 42.78,
+        "errors": 0
+      },
+      "openCold": {
+        "count": 12,
+        "minMs": 196.41,
+        "avgMs": 1083.26,
+        "p50Ms": 892.02,
+        "p95Ms": 2347.32,
+        "maxMs": 2347.32,
+        "errors": 0
+      },
+      "openWarm": {
+        "count": 12,
+        "minMs": 0.06,
+        "avgMs": 0.85,
+        "p50Ms": 0.21,
+        "p95Ms": 6.68,
+        "maxMs": 6.68,
+        "errors": 0
+      }
+    },
+    "cacheVerification": {
+      "simultaneousIdenticalRequests": 10,
+      "actualFetchesExecuted": 1,
+      "deduplicationPassed": true,
+      "failedFetchNotCached": true,
+      "concurrencyCacheHitRatePercent": 100
+    },
+    "stageBreakdown": {
+      "fetchMs": {
+        "totalMs": 10925.3,
+        "percent": 80.6
+      },
+      "parseMs": {
+        "totalMs": 301.1,
+        "percent": 2.2
+      },
+      "extractMs": {
+        "totalMs": 2174,
+        "percent": 16
+      },
+      "segmentMs": {
+        "totalMs": 7.6,
+        "percent": 0.1
+      },
+      "tokenizeMs": {
+        "totalMs": 121.1,
+        "percent": 0.9
+      },
+      "rankMs": {
+        "totalMs": 21.1,
+        "percent": 0.2
+      },
+      "serializeMs": {
+        "totalMs": 0.3,
+        "percent": 0
+      }
+    },
+    "concurrency": [
+      {
+        "concurrency": 1,
+        "totalRequests": 5,
+        "errors": 0,
+        "errorRatePercent": 0,
+        "elapsedMs": 88,
+        "requestsPerSecond": 57.1,
+        "avgLatencyMs": 17.49,
+        "p95LatencyMs": 43.54,
+        "rssMb": 1186.7
+      },
+      {
+        "concurrency": 5,
+        "totalRequests": 25,
+        "errors": 0,
+        "errorRatePercent": 0,
+        "elapsedMs": 233,
+        "requestsPerSecond": 107.2,
+        "avgLatencyMs": 46.33,
+        "p95LatencyMs": 85.26,
+        "rssMb": 1187.3
+      },
+      {
+        "concurrency": 10,
+        "totalRequests": 50,
+        "errors": 0,
+        "errorRatePercent": 0,
+        "elapsedMs": 480,
+        "requestsPerSecond": 104.1,
+        "avgLatencyMs": 95.57,
+        "p95LatencyMs": 111.01,
+        "rssMb": 1187.3
+      },
+      {
+        "concurrency": 20,
+        "totalRequests": 100,
+        "errors": 0,
+        "errorRatePercent": 0,
+        "elapsedMs": 980,
+        "requestsPerSecond": 102,
+        "avgLatencyMs": 195.29,
+        "p95LatencyMs": 219.41,
+        "rssMb": 1187.3
+      }
+    ]
+  },
+  "perPage": [
+    {
+      "id": "mdn-fetch-api",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch",
+      "ok": true,
+      "slices": 19,
+      "fetchMs": 135,
+      "parseMs": 34,
+      "extractMs": 120,
+      "segmentMs": 1,
+      "tokenizeMs": 6,
+      "rankMs": 1,
+      "serializeMs": 0.03
+    },
+    {
+      "id": "nodejs-http-docs",
+      "url": "https://nodejs.org/api/http.html",
+      "ok": true,
+      "slices": 184,
+      "fetchMs": 241,
+      "parseMs": 65,
+      "extractMs": 475,
+      "segmentMs": 1,
+      "tokenizeMs": 21,
+      "rankMs": 4,
+      "serializeMs": 0.05
+    },
+    {
+      "id": "rfc-9110-http",
+      "url": "https://datatracker.ietf.org/doc/html/rfc9110",
+      "ok": true,
+      "slices": 304,
+      "fetchMs": 737,
+      "parseMs": 69,
+      "extractMs": 790,
+      "segmentMs": 3,
+      "tokenizeMs": 54,
+      "rankMs": 8,
+      "serializeMs": 0.06
+    },
+    {
+      "id": "wiki-http-status-codes",
+      "url": "https://en.wikipedia.org/wiki/List_of_HTTP_status_codes",
+      "ok": true,
+      "slices": 29,
+      "fetchMs": 685,
+      "parseMs": 19,
+      "extractMs": 156,
+      "segmentMs": 1,
+      "tokenizeMs": 6,
+      "rankMs": 1,
+      "serializeMs": 0.02
+    },
+    {
+      "id": "python-asyncio-docs",
+      "url": "https://docs.python.org/3/library/asyncio-task.html",
+      "ok": true,
+      "slices": 25,
+      "fetchMs": 125,
+      "parseMs": 12,
+      "extractMs": 170,
+      "segmentMs": 0,
+      "tokenizeMs": 7,
+      "rankMs": 2,
+      "serializeMs": 0.02
+    },
+    {
+      "id": "sqlite-faq",
+      "url": "https://www.sqlite.org/faq.html",
+      "ok": true,
+      "slices": 8,
+      "fetchMs": 1754,
+      "parseMs": 6,
+      "extractMs": 53,
+      "segmentMs": 0,
+      "tokenizeMs": 3,
+      "rankMs": 1,
+      "serializeMs": 0.01
+    },
+    {
+      "id": "cloudflare-workers-limits",
+      "url": "https://developers.cloudflare.com/workers/platform/limits/",
+      "ok": true,
+      "slices": 30,
+      "fetchMs": 1314,
+      "parseMs": 24,
+      "extractMs": 79,
+      "segmentMs": 0,
+      "tokenizeMs": 3,
+      "rankMs": 1,
+      "serializeMs": 0.01
+    },
+    {
+      "id": "go-effective-go",
+      "url": "https://go.dev/doc/effective_go",
+      "ok": true,
+      "slices": 58,
+      "fetchMs": 1031,
+      "parseMs": 21,
+      "extractMs": 89,
+      "segmentMs": 1,
+      "tokenizeMs": 12,
+      "rankMs": 2,
+      "serializeMs": 0.04
+    },
+    {
+      "id": "express-routing",
+      "url": "https://expressjs.com/en/guide/routing.html",
+      "ok": true,
+      "slices": 18,
+      "fetchMs": 2229,
+      "parseMs": 24,
+      "extractMs": 143,
+      "segmentMs": 0,
+      "tokenizeMs": 2,
+      "rankMs": 0,
+      "serializeMs": 0.01
+    },
+    {
+      "id": "gnu-bash-ref",
+      "url": "https://www.gnu.org/software/bash/manual/html_node/Bash-Conditional-Expressions.html",
+      "ok": true,
+      "slices": 2,
+      "fetchMs": 1560,
+      "parseMs": 3,
+      "extractMs": 31,
+      "segmentMs": 0,
+      "tokenizeMs": 1,
+      "rankMs": 0,
+      "serializeMs": 0.01
+    },
+    {
+      "id": "owasp-ssrf",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html",
+      "ok": true,
+      "slices": 24,
+      "fetchMs": 854,
+      "parseMs": 17,
+      "extractMs": 48,
+      "segmentMs": 0,
+      "tokenizeMs": 4,
+      "rankMs": 1,
+      "serializeMs": 0.02
+    },
+    {
+      "id": "w3c-html-table",
+      "url": "https://www.w3.org/WAI/tutorials/tables/one-header/",
+      "ok": true,
+      "slices": 4,
+      "fetchMs": 261,
+      "parseMs": 7,
+      "extractMs": 22,
+      "segmentMs": 0,
+      "tokenizeMs": 1,
+      "rankMs": 0,
+      "serializeMs": 0.01
+    }
+  ]
+}

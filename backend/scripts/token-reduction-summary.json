@@ -1,0 +1,54 @@
+{
+  "generatedAt": "2026-12-26T13:29:36.575Z",
+  "nodeVersion": "v24.24.0",
+  "datasetSize": 20,
+  "uniquePages": 12,
+  "allInspectCappedAt200": true,
+  "allTokenCountsExact": true,
+  "configurations": {
+    "top1": {
+      "k": 1,
+      "datasetSize": 20,
+      "answersFound": 16,
+      "failedRetrievals": 4,
+      "answerCoveragePercent": 80,
+      "avgTokenReductionPercent": 90.4,
+      "medianTokenReductionPercent": 96.2,
+      "avgOpenedTokens": 464,
+      "relevantSlicePrecisionPercent": 80
+    },
+    "top3": {
+      "k": 3,
+      "datasetSize": 20,
+      "answersFound": 19,
+      "failedRetrievals": 1,
+      "answerCoveragePercent": 95,
+      "avgTokenReductionPercent": 75.9,
+      "medianTokenReductionPercent": 83.6,
+      "avgOpenedTokens": 1289,
+      "relevantSlicePrecisionPercent": 62.7
+    },
+    "top5": {
+      "k": 5,
+      "datasetSize": 20,
+      "answersFound": 20,
+      "failedRetrievals": 0,
+      "answerCoveragePercent": 100,
+      "avgTokenReductionPercent": 65.5,
+      "medianTokenReductionPercent": 73.5,
+      "avgOpenedTokens": 2002,
+      "relevantSlicePrecisionPercent": 47.9
+    },
+    "top10": {
+      "k": 10,
+      "datasetSize": 20,
+      "answersFound": 20,
+      "failedRetrievals": 0,
+      "answerCoveragePercent": 100,
+      "avgTokenReductionPercent": 49.6,
+      "medianTokenReductionPercent": 50.7,
+      "avgOpenedTokens": 3536,
+      "relevantSlicePrecisionPercent": 33.5
+    }
+  }
+}

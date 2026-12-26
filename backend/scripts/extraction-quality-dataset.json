@@ -1,0 +1,182 @@
+[
+  {
+    "id": "q01-mdn-json",
+    "pageId": "mdn-fetch-api",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch",
+    "question": "How do you set the HTTP method to POST when calling fetch?",
+    "answerTerms": ["method: \"POST\""],
+    "expectedSection": "Setting the method",
+    "notes": "Tests code block preservation and heading-based ranking."
+  },
+  {
+    "id": "q02-mdn-content-type",
+    "pageId": "mdn-fetch-api",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch",
+    "question": "How do you send JSON data in the body of a fetch request?",
+    "answerTerms": ["JSON.stringify"],
+    "expectedSection": "Setting a body",
+    "notes": "Tests JS code example retrieval."
+  },
+  {
+    "id": "q03-node-timeout",
+    "pageId": "nodejs-http-docs",
+    "url": "https://nodejs.org/api/http.html",
+    "question": "What does request.setTimeout do on a Node.js HTTP request?",
+    "answerTerms": ["setTimeout", "timeout"],
+    "expectedSection": "request.setTimeout(timeout[, callback])",
+    "notes": "Large API reference (188 slices); tests ranking precision."
+  },
+  {
+    "id": "q04-node-agent",
+    "pageId": "nodejs-http-docs",
+    "url": "https://nodejs.org/api/http.html",
+    "question": "What is the purpose of http.Agent in Node.js?",
+    "answerTerms": ["Agent", "connection"],
+    "expectedSection": "Class: http.Agent",
+    "notes": "Tests heading permalink cleanup and class section retrieval."
+  },
+  {
+    "id": "q05-rfc-413",
+    "pageId": "rfc-9110-http",
+    "url": "https://datatracker.ietf.org/doc/html/rfc9110",
+    "question": "What does HTTP status code 413 Content Too Large mean?",
+    "answerTerms": ["413", "Content Too Large"],
+    "expectedSection": "15.5.14. 413 Content Too Large",
+    "notes": "Tests retrieval on very long 300-slice RFC specification."
+  },
+  {
+    "id": "q06-rfc-429-or-404",
+    "pageId": "rfc-9110-http",
+    "url": "https://datatracker.ietf.org/doc/html/rfc9110",
+    "question": "What does HTTP status code 404 Not Found indicate?",
+    "answerTerms": ["404", "Not Found"],
+    "expectedSection": "15.5.5. 404 Not Found",
+    "notes": "Tests specific subsection retrieval inside RFC 9110."
+  },
+  {
+    "id": "q07-wiki-429",
+    "pageId": "wiki-http-status-codes",
+    "url": "https://en.wikipedia.org/wiki/List_of_HTTP_status_codes",
+    "question": "What does HTTP status code 429 Too Many Requests mean?",
+    "answerTerms": ["429", "Too Many Requests"],
+    "expectedSection": "4xx client error",
+    "notes": "Tests table/list-heavy Wikipedia page."
+  },
+  {
+    "id": "q08-wiki-418",
+    "pageId": "wiki-http-status-codes",
+    "url": "https://en.wikipedia.org/wiki/List_of_HTTP_status_codes",
+    "question": "What is HTTP status code 418?",
+    "answerTerms": ["418", "teapot"],
+    "expectedSection": "4xx client error",
+    "notes": "Tests exact fact retrieval inside large status-code section."
+  },
+  {
+    "id": "q09-py-gather",
+    "pageId": "python-asyncio-docs",
+    "url": "https://docs.python.org/3/library/asyncio-task.html",
+    "question": "How does asyncio.gather handle exceptions when return_exceptions is True?",
+    "answerTerms": ["return_exceptions", "gather"],
+    "expectedSection": "Running Tasks Concurrently",
+    "notes": "Tests code-heavy Python stdlib docs."
+  },
+  {
+    "id": "q10-py-create-task",
+    "pageId": "python-asyncio-docs",
+    "url": "https://docs.python.org/3/library/asyncio-task.html",
+    "question": "How do you wrap a coroutine into a Task in asyncio?",
+    "answerTerms": ["create_task"],
+    "expectedSection": "Creating tasks",
+    "notes": "Tests heading permalink cleanup and retrieval."
+  },
+  {
+    "id": "q11-sqlite-fk",
+    "pageId": "sqlite-faq",
+    "url": "https://www.sqlite.org/faq.html",
+    "question": "Does SQLite support foreign key constraints?",
+    "answerTerms": ["foreign key"],
+    "expectedSection": "Frequently Asked Questions",
+    "notes": "Source HTML has only 1 heading tag; tests body-level BM25 retrieval."
+  },
+  {
+    "id": "q12-sqlite-thread",
+    "pageId": "sqlite-faq",
+    "url": "https://www.sqlite.org/faq.html",
+    "question": "Is SQLite threadsafe?",
+    "answerTerms": ["threadsafe", "thread"],
+    "expectedSection": "Frequently Asked Questions",
+    "notes": "Tests FAQ retrieval."
+  },
+  {
+    "id": "q13-cf-memory",
+    "pageId": "cloudflare-workers-limits",
+    "url": "https://developers.cloudflare.com/workers/platform/limits/",
+    "question": "What is the memory limit for a Cloudflare Worker isolate?",
+    "answerTerms": ["128 MB"],
+    "expectedSection": "Memory",
+    "notes": "Critical test for heading preservation (Readability stripped all 31 headings)."
+  },
+  {
+    "id": "q14-cf-cpu",
+    "pageId": "cloudflare-workers-limits",
+    "url": "https://developers.cloudflare.com/workers/platform/limits/",
+    "question": "What is the CPU time limit for Cloudflare Workers?",
+    "answerTerms": ["CPU time"],
+    "expectedSection": "CPU time",
+    "notes": "Tests heading preservation + table content."
+  },
+  {
+    "id": "q15-go-errors",
+    "pageId": "go-effective-go",
+    "url": "https://go.dev/doc/effective_go",
+    "question": "How does Go handle errors using the error interface?",
+    "answerTerms": ["error", "Error()"],
+    "expectedSection": "Errors",
+    "notes": "Long-form technical guide with 153 code blocks."
+  },
+  {
+    "id": "q16-go-defer",
+    "pageId": "go-effective-go",
+    "url": "https://go.dev/doc/effective_go",
+    "question": "How does the defer statement work in Go?",
+    "answerTerms": ["defer"],
+    "expectedSection": "Defer",
+    "notes": "Tests section ranking inside long technical guide."
+  },
+  {
+    "id": "q17-express-router",
+    "pageId": "express-routing",
+    "url": "https://expressjs.com/en/guide/routing.html",
+    "question": "How do you use express.Router to create modular route handlers?",
+    "answerTerms": ["express.Router"],
+    "expectedSection": "express.Router",
+    "notes": "Tests redirected URL + code example retrieval."
+  },
+  {
+    "id": "q18-bash-z",
+    "pageId": "gnu-bash-ref",
+    "url": "https://www.gnu.org/software/bash/manual/html_node/Bash-Conditional-Expressions.html",
+    "question": "What does the -z conditional expression test in Bash?",
+    "answerTerms": ["-z", "zero"],
+    "expectedSection": "6.4 Bash Conditional Expressions",
+    "notes": "Tests definition-list operator documentation."
+  },
+  {
+    "id": "q19-owasp-dns",
+    "pageId": "owasp-ssrf",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html",
+    "question": "How can DNS rebinding affect SSRF defenses?",
+    "answerTerms": ["DNS"],
+    "expectedSection": "Server Side Request Forgery Prevention",
+    "notes": "Tests security cheat sheet retrieval."
+  },
+  {
+    "id": "q20-w3c-scope",
+    "pageId": "w3c-html-table",
+    "url": "https://www.w3.org/WAI/tutorials/tables/one-header/",
+    "question": "When should you use the scope attribute on HTML table headers?",
+    "answerTerms": ["scope"],
+    "expectedSection": "Table with header cells in the top row only",
+    "notes": "Tests semantic table + HTML code block retrieval."
+  }
+]

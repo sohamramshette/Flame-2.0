@@ -1,0 +1,139 @@
+{
+  "generatedAt": "2026-12-26T13:33:54.203Z",
+  "machine": {
+    "nodeVersion": "v24.24.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "cpuCount": 10,
+    "totalMemoryGb": 16
+  },
+  "endpoints": {
+    "findDirectUrl": {
+      "count": 12,
+      "minMs": 22.32,
+      "avgMs": 302,
+      "p50Ms": 27.42,
+      "p95Ms": 3094.51,
+      "maxMs": 3094.51
+    },
+    "inspectCold": {
+      "count": 12,
+      "minMs": 202.45,
+      "avgMs": 1103,
+      "p50Ms": 908.87,
+      "p95Ms": 2354.06,
+      "maxMs": 2354.06,
+      "errors": 0
+    },
+    "inspectWarm": {
+      "count": 12,
+      "minMs": 0.6,
+      "avgMs": 9.95,
+      "p50Ms": 3.38,
+      "p95Ms": 42.78,
+      "maxMs": 42.78,
+      "errors": 0
+    },
+    "openCold": {
+      "count": 12,
+      "minMs": 196.41,
+      "avgMs": 1083.26,
+      "p50Ms": 892.02,
+      "p95Ms": 2347.32,
+      "maxMs": 2347.32,
+      "errors": 0
+    },
+    "openWarm": {
+      "count": 12,
+      "minMs": 0.06,
+      "avgMs": 0.85,
+      "p50Ms": 0.21,
+      "p95Ms": 6.68,
+      "maxMs": 6.68,
+      "errors": 0
+    }
+  },
+  "cacheVerification": {
+    "simultaneousIdenticalRequests": 10,
+    "actualFetchesExecuted": 1,
+    "deduplicationPassed": true,
+    "failedFetchNotCached": true,
+    "concurrencyCacheHitRatePercent": 100
+  },
+  "stageBreakdown": {
+    "fetchMs": {
+      "totalMs": 10925.3,
+      "percent": 80.6
+    },
+    "parseMs": {
+      "totalMs": 301.1,
+      "percent": 2.2
+    },
+    "extractMs": {
+      "totalMs": 2174,
+      "percent": 16
+    },
+    "segmentMs": {
+      "totalMs": 7.6,
+      "percent": 0.1
+    },
+    "tokenizeMs": {
+      "totalMs": 121.1,
+      "percent": 0.9
+    },
+    "rankMs": {
+      "totalMs": 21.1,
+      "percent": 0.2
+    },
+    "serializeMs": {
+      "totalMs": 0.3,
+      "percent": 0
+    }
+  },
+  "concurrency": [
+    {
+      "concurrency": 1,
+      "totalRequests": 5,
+      "errors": 0,
+      "errorRatePercent": 0,
+      "elapsedMs": 88,
+      "requestsPerSecond": 57.1,
+      "avgLatencyMs": 17.49,
+      "p95LatencyMs": 43.54,
+      "rssMb": 1186.7
+    },
+    {
+      "concurrency": 5,
+      "totalRequests": 25,
+      "errors": 0,
+      "errorRatePercent": 0,
+      "elapsedMs": 233,
+      "requestsPerSecond": 107.2,
+      "avgLatencyMs": 46.33,
+      "p95LatencyMs": 85.26,
+      "rssMb": 1187.3
+    },
+    {
+      "concurrency": 10,
+      "totalRequests": 50,
+      "errors": 0,
+      "errorRatePercent": 0,
+      "elapsedMs": 480,
+      "requestsPerSecond": 104.1,
+      "avgLatencyMs": 95.57,
+      "p95LatencyMs": 111.01,
+      "rssMb": 1187.3
+    },
+    {
+      "concurrency": 20,
+      "totalRequests": 100,
+      "errors": 0,
+      "errorRatePercent": 0,
+      "elapsedMs": 980,
+      "requestsPerSecond": 102,
+      "avgLatencyMs": 195.29,
+      "p95LatencyMs": 219.41,
+      "rssMb": 1187.3
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+[
+  {
+    "id": "mdn-fetch-api",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch",
+    "website": "developer.mozilla.org",
+    "category": "Technical documentation",
+    "reason": "Rich, stable developer documentation with headings, prose, and JavaScript code examples.",
+    "expectedStructure": "Nested headings, paragraphs, lists, and multiple code blocks.",
+    "query": "How do you send JSON data with a POST request using fetch?"
+  },
+  {
+    "id": "nodejs-http-docs",
+    "url": "https://nodejs.org/api/http.html",
+    "website": "nodejs.org",
+    "category": "API reference documentation",
+    "reason": "Large, complex official API reference with many headings, methods, and code blocks.",
+    "expectedStructure": "Deep heading hierarchy, API signatures, lists, and code examples.",
+    "query": "How does http.request handle timeouts?"
+  },
+  {
+    "id": "rfc-9110-http",
+    "url": "https://datatracker.ietf.org/doc/html/rfc9110",
+    "website": "datatracker.ietf.org",
+    "category": "Complex HTML / long-form specification",
+    "reason": "Authoritative, very long HTTP Semantics RFC with dense technical sections.",
+    "expectedStructure": "Many numbered sections, tables, definitions, and cross-references.",
+    "query": "What is the definition of HTTP status code 413 Content Too Large?"
+  },
+  {
+    "id": "wiki-http-status-codes",
+    "url": "https://en.wikipedia.org/wiki/List_of_HTTP_status_codes",
+    "website": "en.wikipedia.org",
+    "category": "Table-heavy / navigation-heavy webpage",
+    "reason": "Classic encyclopedia reference with sidebar/TOC navigation and dense status code definitions.",
+    "expectedStructure": "Multi-level headings, lists, and reference tables.",
+    "query": "What does HTTP 429 Too Many Requests mean?"
+  },
+  {
+    "id": "python-asyncio-docs",
+    "url": "https://docs.python.org/3/library/asyncio-task.html",
+    "website": "docs.python.org",
+    "category": "Code-heavy documentation",
+    "reason": "Official Python standard library docs containing many runnable code blocks and signatures.",
+    "expectedStructure": "Headings, parameter lists, notes, and Python code blocks.",
+    "query": "How does asyncio.gather handle exceptions?"
+  },
+  {
+    "id": "sqlite-faq",
+    "url": "https://www.sqlite.org/faq.html",
+    "website": "sqlite.org",
+    "category": "Multi-heading article / FAQ",
+    "reason": "Long-standing static HTML FAQ with many Q&A headings and concise technical answers.",
+    "expectedStructure": "Question headings, paragraphs, code snippets, and links.",
+    "query": "Does SQLite enforce foreign key constraints by default?"
+  },
+  {
+    "id": "cloudflare-workers-limits",
+    "url": "https://developers.cloudflare.com/workers/platform/limits/",
+    "website": "developers.cloudflare.com",
+    "category": "Product documentation",
+    "reason": "Real-world cloud product limits documentation containing structured tables and footnotes.",
+    "expectedStructure": "Headings, comparison tables (free vs. paid), and callout notes.",
+    "query": "What is the memory limit for a Cloudflare Worker?"
+  },
+  {
+    "id": "go-effective-go",
+    "url": "https://go.dev/doc/effective_go",
+    "website": "go.dev",
+    "category": "Long-form technical article",
+    "reason": "Stable, long-form programming guide combining narrative prose and Go code examples.",
+    "expectedStructure": "Multi-section guide with extensive prose and code blocks.",
+    "query": "How should errors be handled in Go?"
+  },
+  {
+    "id": "express-routing",
+    "url": "https://expressjs.com/en/guide/routing.html",
+    "website": "expressjs.com",
+    "category": "Product documentation / code guide",
+    "reason": "Concise web framework guide mixing tables, headings, and JavaScript snippets.",
+    "expectedStructure": "Headings, route method descriptions, tables, and JS code blocks.",
+    "query": "How does express.Router work?"
+  },
+  {
+    "id": "gnu-bash-ref",
+    "url": "https://www.gnu.org/software/bash/manual/html_node/Bash-Conditional-Expressions.html",
+    "website": "gnu.org",
+    "category": "Table-like reference / definition list",
+    "reason": "Classic minimal static HTML documentation with dense operator definitions.",
+    "expectedStructure": "Definition lists, inline code, and structured reference entries.",
+    "query": "What does the -z conditional expression test in Bash?"
+  },
+  {
+    "id": "owasp-ssrf",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html",
+    "website": "cheatsheetseries.owasp.org",
+    "category": "Security long-form informational page",
+    "reason": "Directly relevant security reference with layered headings, lists, and mitigation steps.",
+    "expectedStructure": "Multi-heading security guide, bullet lists, and code examples.",
+    "query": "How do you prevent DNS rebinding in SSRF defense?"
+  },
+  {
+    "id": "w3c-html-table",
+    "url": "https://www.w3.org/WAI/tutorials/tables/one-header/",
+    "website": "w3.org",
+    "category": "Table-heavy / accessibility guide",
+    "reason": "Clean W3C tutorial featuring real semantic HTML tables alongside code markup.",
+    "expectedStructure": "Navigation sidebar, explanatory prose, semantic tables, and HTML code.",
+    "query": "When should you use the scope attribute on table headers?"
+  }
+]
