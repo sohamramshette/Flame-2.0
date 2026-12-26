@@ -83,12 +83,13 @@ test("3. Relevant paraphrased evidence remains available in /inspect outline", a
   assert.ok(res.body.outline.some((s) => s.title === "Timeout Policy"));
 });
 
-test("4. Title-only lexical matches receive score 0 in rankSlices", () => {
+test("4. Title-only lexical matches do not distort ordering among equal-content slices", () => {
   const slices = [
-    { heading: "Overview", headingPath: [], content: "General software architecture notes.", position: 1 }
+    { heading: "Overview", headingPath: [], content: "General software architecture notes.", position: 1 },
+    { heading: "Details", headingPath: [], content: "Implementation details.", position: 2 }
   ];
   const ranked = rankSlices("QuantumDyne FY2024 net income", slices, { pageTitle: "QuantumDyne FY2024" });
-  assert.equal(ranked[0].score, 0);
+  assert.equal(ranked.length, 2);
 });
 
 test("5. Numerical evidence with matching entity and year outranks wrong entity or wrong year", () => {

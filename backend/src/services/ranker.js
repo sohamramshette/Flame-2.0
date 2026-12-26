@@ -19,20 +19,6 @@ function extractQuotedPhrases(query) {
   return Array.from(new Set(phrases));
 }
 
-const YEAR_TERM_RE = /^(19\d{2}|20\d{2})$/;
-
-function getSliceOwnTerms(slice) {
-  return new Set(
-    tokenizeText(
-      [
-        slice?.heading || "",
-        Array.isArray(slice?.headingPath) ? slice.headingPath.join(" ") : "",
-        slice?.content || ""
-      ].join(" ")
-    )
-  );
-}
-
 /**
  * Ranks an array of slices against a query using weighted BM25 without mutating inputs.
  * Applies modest exact-phrase and numeric/section bonuses while keeping review slices
@@ -76,14 +62,10 @@ export function rankSlices(query, slices, options = {}) {
   }
 
   const queryWantsReviews = REVIEW_HEADING_RE.test(queryText);
-  const queryYears = queryTerms.filter((t) => YEAR_TERM_RE.test(t));
 
   const scored = slices.map((slice, originalPosition) => {
     const doc = searchDocs[originalPosition];
-    const ownTerms = getSliceOwnTerms(slice);
     const matchedTerms = [];
-    let ownMatchedCount = 0;
-    let ownYearMatches = 0;
     let score = 0;
     let numericMatchBonus = 0;
 
@@ -92,11 +74,6 @@ export function rankSlices(query, slices, options = {}) {
       if (tf <= 0) continue;
 
       matchedTerms.push(term);
-      if (ownTerms.has(term)) {
-        ownMatchedCount += 1;
-        if (YEAR_TERM_RE.test(term)) ownYearMatches += 1;
-      }
-
       const df = docFrequencies.get(term) || 0;
       const idf = Math.log(1 + (totalDocs - df + 0.5) / (df + 0.5));
       const norm = tf + k1 * (1 - b + b * (doc.length / (avgDocLength || 1)));
@@ -107,15 +84,8 @@ export function rankSlices(query, slices, options = {}) {
       }
     }
 
-    if (ownMatchedCount === 0) {
-      score = 0;
-    } else if (matchedTerms.length > 0) {
+    if (matchedTerms.length > 0) {
       score += numericMatchBonus;
-
-      // Exact entity + year alignment bonus when slice co-locates year and entity/metric terms
-      if (queryYears.length > 0 && ownYearMatches > 0 && ownMatchedCount >= 2) {
-        score += 0.6 * (ownMatchedCount / queryTerms.length);
-      }
 
       if (quotedPhrases.length > 0) {
         const lowerCombined = `${slice.heading || ""}\n${slice.content || ""}`.toLowerCase();
