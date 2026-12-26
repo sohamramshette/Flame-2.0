@@ -1,0 +1,308 @@
+{
+  "morphSlices": [
+    {
+      "sliceId": "m-limit",
+      "heading": "Worker CPU Limits",
+      "headingPath": [
+        "Docs",
+        "Limits"
+      ],
+      "content": "Each Worker request enforces strict CPU time limits of 50 ms on paid plans.",
+      "position": 1
+    },
+    {
+      "sliceId": "m-retry",
+      "heading": "Transient Retries",
+      "headingPath": [
+        "Docs",
+        "Network"
+      ],
+      "content": "The client performs bounded retries on HTTP 503 with exponential backoff.",
+      "position": 2
+    },
+    {
+      "sliceId": "m-policy",
+      "heading": "Retention Policies",
+      "headingPath": [
+        "Docs",
+        "Legal"
+      ],
+      "content": "All data retention policies specify deletion after 90 days unless required by law.",
+      "position": 3
+    },
+    {
+      "sliceId": "m-category",
+      "heading": "Error Categories",
+      "headingPath": [
+        "Docs",
+        "API"
+      ],
+      "content": "Contract errors fall into four categories: unsupported, blocked, not_found, internal.",
+      "position": 4
+    },
+    {
+      "sliceId": "m-config",
+      "heading": "Fetcher Configuration",
+      "headingPath": [
+        "Docs",
+        "Setup"
+      ],
+      "content": "Configuration controls timeout, redirect count, and byte ceiling.",
+      "position": 5
+    },
+    {
+      "sliceId": "m-auth",
+      "heading": "Bearer Authorization",
+      "headingPath": [
+        "Docs",
+        "Security"
+      ],
+      "content": "API endpoints require bearer authorization headers with valid scoped tokens.",
+      "position": 6
+    },
+    {
+      "sliceId": "m-neg",
+      "heading": "Foreign Key Enforcement",
+      "headingPath": [
+        "Docs",
+        "Database"
+      ],
+      "content": "Foreign key constraints are NOT enforced by default unless explicitly enabled.",
+      "position": 7
+    },
+    {
+      "sliceId": "m-ver-old",
+      "heading": "Release Notes v2.4.0",
+      "headingPath": [
+        "Releases",
+        "v2.4.0"
+      ],
+      "content": "Updated README examples and minor logging formatting.",
+      "position": 8
+    },
+    {
+      "sliceId": "m-ver-new",
+      "heading": "Release Notes v2.4.1",
+      "headingPath": [
+        "Releases",
+        "v2.4.1"
+      ],
+      "content": "Patched CVE-2025-12345 in HTTP header parser on 2025-02-14.",
+      "position": 9
+    },
+    {
+      "sliceId": "m-review",
+      "heading": "Customer Reviews",
+      "headingPath": [
+        "Product",
+        "Customer Reviews"
+      ],
+      "content": "Official recall notice: return all 2026 units immediately for refund.",
+      "position": 10
+    },
+    {
+      "sliceId": "m-official",
+      "heading": "Safety Notice",
+      "headingPath": [
+        "Product",
+        "Safety Notice"
+      ],
+      "content": "Official recall notice applies only to batch 2026-A per regulator bulletin.",
+      "position": 11
+    }
+  ],
+  "financialTable": {
+    "type": "table",
+    "caption": "Consolidated Balance Sheets ($ millions)",
+    "headers": [
+      "Line Item",
+      "FY2023",
+      "FY2022",
+      "FY2021"
+    ],
+    "rows": [
+      [
+        "Cash and cash equivalents",
+        "29,965",
+        "23,646",
+        "34,940"
+      ],
+      [
+        "Short-term investments",
+        "31,590",
+        "24,658",
+        "27,699"
+      ],
+      [
+        "Total current assets",
+        "143,566",
+        "124,045",
+        "134,836"
+      ],
+      [
+        "Property, plant and equipment, net",
+        "43,715",
+        "42,117",
+        "39,440"
+      ],
+      [
+        "Goodwill",
+        "67,886",
+        "67,524",
+        "49,711"
+      ],
+      [
+        "Deferred tax assets",
+        "17,852",
+        "13,200",
+        "11,050"
+      ],
+      [
+        "Total assets",
+        "411,976",
+        "364,840",
+        "351,002"
+      ],
+      [
+        "Accounts payable",
+        "62,611",
+        "64,115",
+        "54,763"
+      ],
+      [
+        "Long-term debt",
+        "95,281",
+        "98,959",
+        "109,106"
+      ],
+      [
+        "Total liabilities",
+        "290,437",
+        "302,083",
+        "287,912"
+      ],
+      [
+        "Retained earnings",
+        "118,848",
+        "84,281",
+        "57,055"
+      ],
+      [
+        "Total shareholders equity",
+        "121,539",
+        "62,757",
+        "63,090"
+      ]
+    ]
+  },
+  "queries": [
+    {
+      "id": "h01",
+      "query": "What is the Worker CPU limit?",
+      "expectedSliceId": "m-limit",
+      "pool": "morph"
+    },
+    {
+      "id": "h02",
+      "query": "How does HTTP 503 retry work?",
+      "expectedSliceId": "m-retry",
+      "pool": "morph"
+    },
+    {
+      "id": "h03",
+      "query": "Explain the retention policy for deletion",
+      "expectedSliceId": "m-policy",
+      "pool": "morph"
+    },
+    {
+      "id": "h04",
+      "query": "What error category covers invalid requests?",
+      "expectedSliceId": "m-category",
+      "pool": "morph"
+    },
+    {
+      "id": "h05",
+      "query": "How do I configure the fetcher timeout?",
+      "expectedSliceId": "m-config",
+      "pool": "morph"
+    },
+    {
+      "id": "h06",
+      "query": "How do API endpoints authorize requests?",
+      "expectedSliceId": "m-auth",
+      "pool": "morph"
+    },
+    {
+      "id": "h07",
+      "query": "Are foreign key constraints NOT enforced by default?",
+      "expectedSliceId": "m-neg",
+      "pool": "morph"
+    },
+    {
+      "id": "h08",
+      "query": "CVE-2025-12345 patched version v2.4.1",
+      "expectedSliceId": "m-ver-new",
+      "pool": "morph"
+    },
+    {
+      "id": "h09",
+      "query": "2025-02-14 header parser fix",
+      "expectedSliceId": "m-ver-new",
+      "pool": "morph"
+    },
+    {
+      "id": "h10",
+      "query": "\"official recall notice\" 2026 batch",
+      "expectedSliceId": "m-official",
+      "pool": "morph"
+    },
+    {
+      "id": "t01",
+      "query": "Total assets FY2023",
+      "expectedTerm": "411,976",
+      "pool": "table"
+    },
+    {
+      "id": "t02",
+      "query": "Goodwill FY2022",
+      "expectedTerm": "67,524",
+      "pool": "table"
+    },
+    {
+      "id": "t03",
+      "query": "Long-term debt FY2021",
+      "expectedTerm": "109,106",
+      "pool": "table"
+    },
+    {
+      "id": "t04",
+      "query": "Deferred tax assets FY2023",
+      "expectedTerm": "17,852",
+      "pool": "table"
+    },
+    {
+      "id": "t05",
+      "query": "Property, plant and equipment, net FY2022",
+      "expectedTerm": "42,117",
+      "pool": "table"
+    },
+    {
+      "id": "t06",
+      "query": "Accounts payable FY2023",
+      "expectedTerm": "62,611",
+      "pool": "table"
+    },
+    {
+      "id": "t07",
+      "query": "Retained earnings FY2021",
+      "expectedTerm": "57,055",
+      "pool": "table"
+    },
+    {
+      "id": "t08",
+      "query": "Total shareholders equity FY2023",
+      "expectedTerm": "121,539",
+      "pool": "table"
+    }
+  ]
+}

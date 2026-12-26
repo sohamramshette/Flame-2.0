@@ -151,9 +151,11 @@ function buildSectionChunks(section, options) {
 
   for (const block of section.blocks) {
     const formatted = formatBlockText(block);
-    if (block.type === "table" && formatted.length > maxSliceChars) {
-      const tableParts = splitTableByRows(block, targetSliceChars);
-      units.push(...tableParts);
+    if (block.type === "table" && formatted.length > Math.min(maxSliceChars, 2500)) {
+      const tableParts = splitTableByRows(block, Math.min(targetSliceChars, 1800));
+      for (const part of tableParts) {
+        units.push({ ...part, _isSplitTablePart: true });
+      }
     } else if (block.type === "code" && formatted.length > maxSliceChars) {
       const lang = block.language || "";
       const codeParts = splitLinesByLimit(
@@ -188,7 +190,11 @@ function buildSectionChunks(section, options) {
     const wouldExceedTarget = currentUnits.length > 0 && currentChars + 2 + unitLen > targetSliceChars;
     const wouldExceedMax = currentUnits.length > 0 && currentChars + 2 + unitLen > maxSliceChars;
 
-    if (wouldExceedMax || (wouldExceedTarget && currentChars >= targetSliceChars * 0.6)) {
+    const splitTableBoundary =
+      currentUnits.length > 0 &&
+      (unit._isSplitTablePart || currentUnits[currentUnits.length - 1]._isSplitTablePart);
+
+    if (splitTableBoundary || wouldExceedMax || (wouldExceedTarget && currentChars >= targetSliceChars * 0.6)) {
       chunks.push(currentUnits);
       currentUnits = [];
       currentChars = 0;

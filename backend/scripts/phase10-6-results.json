@@ -1,0 +1,66 @@
+{
+  "generatedAt": "2026-12-26T14:35:23.379Z",
+  "nodeVersion": "v24.24.0",
+  "matrix": [
+    {
+      "label": "A_baseline (no morph, full table)",
+      "useMorph": false,
+      "tableWindowSize": "full",
+      "morphP1": 1,
+      "morphMRR": 1,
+      "tableP1": 1,
+      "avgTableSliceTokens": 275,
+      "tableSliceCount": 1
+    },
+    {
+      "label": "B_morph_only (morph, full table)",
+      "useMorph": true,
+      "tableWindowSize": "full",
+      "morphP1": 1,
+      "morphMRR": 1,
+      "tableP1": 1,
+      "avgTableSliceTokens": 275,
+      "tableSliceCount": 1
+    },
+    {
+      "label": "C1_table_1row (no morph, 1-row)",
+      "useMorph": false,
+      "tableWindowSize": 1,
+      "morphP1": 1,
+      "morphMRR": 1,
+      "tableP1": 1,
+      "avgTableSliceTokens": 54,
+      "tableSliceCount": 12
+    },
+    {
+      "label": "C2_table_2row (no morph, 2-row)",
+      "useMorph": false,
+      "tableWindowSize": 2,
+      "morphP1": 1,
+      "morphMRR": 1,
+      "tableP1": 1,
+      "avgTableSliceTokens": 74,
+      "tableSliceCount": 6
+    },
+    {
+      "label": "C3_table_3row (no morph, 3-row)",
+      "useMorph": false,
+      "tableWindowSize": 3,
+      "morphP1": 1,
+      "morphMRR": 1,
+      "tableP1": 1,
+      "avgTableSliceTokens": 94,
+      "tableSliceCount": 4
+    },
+    {
+      "label": "D_combined (morph, 2-row)",
+      "useMorph": true,
+      "tableWindowSize": 2,
+      "morphP1": 1,
+      "morphMRR": 1,
+      "tableP1": 1,
+      "avgTableSliceTokens": 74,
+      "tableSliceCount": 6
+    }
+  ]
+}

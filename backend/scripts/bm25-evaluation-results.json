@@ -1,0 +1,118 @@
+{
+  "generatedAt": "2026-12-26T14:32:04.634Z",
+  "nodeVersion": "v24.24.0",
+  "results": [
+    {
+      "experiment": "1_current_default (k1=1.5, b=0.75)",
+      "metrics": {
+        "queryCount": 21,
+        "avgCandidatesPerQuery": 8.9,
+        "precisionAt1": 1,
+        "precisionAt3": 0.357,
+        "recallAt5": 1,
+        "recallAt10": 1,
+        "mrr": 1,
+        "ndcgAt5": 1,
+        "avgRankTimeMs": 0.133
+      }
+    },
+    {
+      "experiment": "2_flat_weights (all=1.0)",
+      "metrics": {
+        "queryCount": 21,
+        "avgCandidatesPerQuery": 8.9,
+        "precisionAt1": 1,
+        "precisionAt3": 0.357,
+        "recallAt5": 1,
+        "recallAt10": 1,
+        "mrr": 1,
+        "ndcgAt5": 1,
+        "avgRankTimeMs": 0.038
+      }
+    },
+    {
+      "experiment": "3_high_heading (heading=5, path=3)",
+      "metrics": {
+        "queryCount": 21,
+        "avgCandidatesPerQuery": 8.9,
+        "precisionAt1": 1,
+        "precisionAt3": 0.357,
+        "recallAt5": 1,
+        "recallAt10": 1,
+        "mrr": 1,
+        "ndcgAt5": 1,
+        "avgRankTimeMs": 0.033
+      }
+    },
+    {
+      "experiment": "4_high_table_header (tableHeader=4)",
+      "metrics": {
+        "queryCount": 21,
+        "avgCandidatesPerQuery": 8.9,
+        "precisionAt1": 1,
+        "precisionAt3": 0.357,
+        "recallAt5": 1,
+        "recallAt10": 1,
+        "mrr": 1,
+        "ndcgAt5": 1,
+        "avgRankTimeMs": 0.034
+      }
+    },
+    {
+      "experiment": "5_k1_1.2_b_0.75",
+      "metrics": {
+        "queryCount": 21,
+        "avgCandidatesPerQuery": 8.9,
+        "precisionAt1": 1,
+        "precisionAt3": 0.357,
+        "recallAt5": 1,
+        "recallAt10": 1,
+        "mrr": 1,
+        "ndcgAt5": 1,
+        "avgRankTimeMs": 0.035
+      }
+    },
+    {
+      "experiment": "6_k1_1.2_b_0.50",
+      "metrics": {
+        "queryCount": 21,
+        "avgCandidatesPerQuery": 8.9,
+        "precisionAt1": 1,
+        "precisionAt3": 0.357,
+        "recallAt5": 1,
+        "recallAt10": 1,
+        "mrr": 1,
+        "ndcgAt5": 1,
+        "avgRankTimeMs": 0.029
+      }
+    },
+    {
+      "experiment": "7_k1_2.0_b_0.75",
+      "metrics": {
+        "queryCount": 21,
+        "avgCandidatesPerQuery": 8.9,
+        "precisionAt1": 1,
+        "precisionAt3": 0.357,
+        "recallAt5": 1,
+        "recallAt10": 1,
+        "mrr": 1,
+        "ndcgAt5": 1,
+        "avgRankTimeMs": 0.031
+      }
+    },
+    {
+      "experiment": "8_k1_1.5_b_0.25",
+      "metrics": {
+        "queryCount": 21,
+        "avgCandidatesPerQuery": 8.9,
+        "precisionAt1": 1,
+        "precisionAt3": 0.357,
+        "recallAt5": 1,
+        "recallAt10": 1,
+        "mrr": 1,
+        "ndcgAt5": 1,
+        "avgRankTimeMs": 0.042
+      }
+    }
+  ]
+}
