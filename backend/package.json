@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
-    "test": "node --test tests/phase1.test.js tests/validate-url.test.js tests/fetch-page.test.js tests/parser.test.js tests/extraction.test.js tests/segmenter.test.js tests/page-pipeline.test.js tests/contract.test.js tests/inspect-api.test.js tests/open-api.test.js tests/find-api.test.js tests/search-document.test.js tests/ranker.test.js tests/tokenizer.test.js tests/page-cache.test.js tests/discovery.test.js tests/rank-sources.test.js tests/e2e-flow.test.js tests/phase9-3-quality.test.js tests/phase10-3.test.js tests/phase10-6.test.js tests/phase10-7.test.js tests/configured-search-provider.test.js tests/trace-observability.test.js"
+    "test": "node --test tests/phase1.test.js tests/validate-url.test.js tests/fetch-page.test.js tests/parser.test.js tests/extraction.test.js tests/segmenter.test.js tests/page-pipeline.test.js tests/contract.test.js tests/inspect-api.test.js tests/open-api.test.js tests/find-api.test.js tests/search-document.test.js tests/ranker.test.js tests/tokenizer.test.js tests/page-cache.test.js tests/discovery.test.js tests/rank-sources.test.js tests/e2e-flow.test.js tests/phase9-3-quality.test.js tests/phase10-3.test.js tests/phase10-6.test.js tests/phase10-7.test.js tests/configured-search-provider.test.js tests/trace-observability.test.js tests/source-usability.test.js tests/phase11-5-evidence.test.js"
   },
   "dependencies": {
     "@mozilla/readability": "^0.6.0",

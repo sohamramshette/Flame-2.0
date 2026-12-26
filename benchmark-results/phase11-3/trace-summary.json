@@ -1,0 +1,77 @@
+﻿{
+  "totalRequests": 536,
+  "requestsByEndpoint": {
+    "/find": 86,
+    "/inspect": 250,
+    "/open": 200
+  },
+  "errorCountsByCategory": {
+    "upstream_http_error": 32,
+    "dns_resolution_failed": 4,
+    "unsupported_content_type": 13,
+    "upstream_timeout": 1,
+    "network_error": 5,
+    "response_too_large": 1
+  },
+  "sourceRejectionCounts": {
+    "credentialed_url": 3
+  },
+  "cacheHitRate": 0.4124,
+  "cacheHits": 80,
+  "cacheMisses": 114,
+  "averageLatencyMs": {
+    "overall": 705.93,
+    "/find": 2137.74,
+    "/inspect": 776.83,
+    "/open": 1.63
+  },
+  "emptyFindResponses": 0,
+  "emptyInspectOutlines": 0,
+  "missingSliceIds": 0,
+  "truncatedOpenResponses": 0,
+  "warningFrequency": {
+    "other": 92
+  },
+  "topFailingDomains": [
+    {
+      "domain": "www.sec.gov",
+      "count": 5
+    },
+    {
+      "domain": "baike.baidu.com",
+      "count": 2
+    },
+    {
+      "domain": "rinconeducativo.org",
+      "count": 2
+    },
+    {
+      "domain": "www.producthunt.com",
+      "count": 2
+    },
+    {
+      "domain": "brainly.com",
+      "count": 1
+    },
+    {
+      "domain": "businessmodelcanvastemplate.com",
+      "count": 1
+    },
+    {
+      "domain": "ca.investing.com",
+      "count": 1
+    },
+    {
+      "domain": "data.fca.org.uk",
+      "count": 1
+    },
+    {
+      "domain": "face.meei.harvard.edu",
+      "count": 1
+    },
+    {
+      "domain": "fastcalc.us",
+      "count": 1
+    }
+  ]
+}

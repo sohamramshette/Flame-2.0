@@ -57,7 +57,8 @@ SmartSlice enables AI agents to retrieve only relevant, verifiable sections from
 ## 3. Current Verified Health & Test Status
 
 - **`npm test`:** **122 / 122 passed** (`0` failed, `0` skipped) across 24 test files (including `trace-observability.test.js`).
-- **Phase 11.2 Audit:** Confirmed `run-benchmark.sh` dispatches concurrent calls without task IDs (making timestamp-only task grouping unreliable; `/inspect` <-> `/open` correlate via `url` + `slice_id`), hardened `writeTrace` against filesystem errors, and documented the local authorization blocker (`NAME`/`TEAM_NAME`/`EMAIL`/`TAVILY_API_KEY` absent).
+- **Phase 11.5 Evidence Coverage & Entity-Year Alignment (`daeca50d-669e-4700-b117-52eebc286d62`, `2m23s`):** Added `eval-evidence-coverage.js` and exact entity-year alignment in `ranker.js`. Practice benchmark held **`7/55` solved** (`0` regressions, `0` contract errors/crashes) while cutting per-slice `/open` median tokens by **7.0%** (`300` -> **`279`**).
+- **Phase 11.6 Evaluation Audit & 4-Way Ranker Ablation (`131/131` tests passing):** Fixed negative-control denominator semantics in `eval-evidence-coverage.js`, added 3 paraphrase fixtures (`overallRecall3=1.0`, `overallRecall5=1.0`, `mrr=0.875`, `negativeControlRejection=1.0`), and ran 4-way ablation (`ablate-ranker.js`) confirming own-content gating improves negative-control rejection (`0` -> `1.0`) with zero regressions. Skipped redundant remote benchmark run pending remote per-task failure labels.
 - **Environment variables (`backend/.env.example`):**
   - `HOST=127.0.0.1`, `PORT=8787`, `NODE_ENV=development`
   - `FETCH_TIMEOUT_MS=10000`, `FETCH_MAX_BYTES=4194304`, `FETCH_MAX_REDIRECTS=3`

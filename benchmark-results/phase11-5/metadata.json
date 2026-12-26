@@ -1,0 +1,36 @@
+{
+  "phase": "11.5",
+  "executed": true,
+  "runId": "daeca50d-669e-4700-b117-52eebc286d62",
+  "mode": "practice",
+  "duration": "2m23s",
+  "solved": 7,
+  "total": 55,
+  "requests": {
+    "total": 555,
+    "find": 86,
+    "inspect": 250,
+    "open": 219
+  },
+  "cacheHitRate": 0.089,
+  "openSliceTokens": {
+    "median": 279,
+    "average": 374.01
+  },
+  "errorsByCategory": {
+    "upstream_http_error": 21,
+    "unsupported_content_type": 7,
+    "network_error": 3,
+    "response_too_large": 2,
+    "no_readable_content": 2,
+    "upstream_timeout": 1,
+    "dns_resolution_failed": 1
+  },
+  "inspectFetchStatuses": {
+    "200": 203,
+    "403": 19,
+    "404": 1,
+    "406": 1,
+    "none": 26
+  }
+}

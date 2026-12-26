@@ -1,6 +1,28 @@
 import { tokenizeText } from "./buildSearchDocument.js";
 import { normalizeCacheUrl } from "../services/pageCache.js";
 import { parseStrictDate } from "../services/searchProviders/benchmarkSearchProvider.js";
+import { USABILITY_STATES } from "../services/sourceUsability.js";
+
+const USABILITY_ADJUSTMENTS = {
+  [USABILITY_STATES.ACCESSIBLE_HTML]: 2.5,
+  [USABILITY_STATES.UNKNOWN]: 0,
+  [USABILITY_STATES.RATE_LIMITED]: -2.0,
+  [USABILITY_STATES.TIMEOUT]: -2.0,
+  [USABILITY_STATES.NETWORK_FAILURE]: -2.0,
+  [USABILITY_STATES.UPSTREAM_FORBIDDEN]: -4.0,
+  [USABILITY_STATES.UPSTREAM_NOT_FOUND]: -4.0,
+  [USABILITY_STATES.DNS_FAILURE]: -4.0,
+  [USABILITY_STATES.UNSUPPORTED_CONTENT]: -5.0
+};
+
+function getUsabilityAdjustment(usabilityByUrl, normalizedUrl) {
+  if (!usabilityByUrl) return 0;
+  const entry = usabilityByUrl instanceof Map
+    ? usabilityByUrl.get(normalizedUrl)
+    : usabilityByUrl[normalizedUrl];
+  const state = entry?.state || USABILITY_STATES.UNKNOWN;
+  return USABILITY_ADJUSTMENTS[state] ?? 0;
+}
 
 const DEFAULT_SOURCE_WEIGHTS = {
   titleWeight: 4,
@@ -229,7 +251,8 @@ export function rankSources(candidates, options = {}) {
     }
 
     const authorityBonus = matchedTerms.length > 0 ? computeAuthorityBonus(candidate, doc.freq) : 0;
-    const totalScore = bm25 + overlapBonus + roleBonus + freshnessBonus + authorityBonus;
+    const usabilityBonus = getUsabilityAdjustment(options.usabilityByUrl, candidate.url);
+    const totalScore = bm25 + overlapBonus + roleBonus + freshnessBonus + authorityBonus + usabilityBonus;
     const trust = computeTrustScore(candidate, matchedTerms.length);
     const why = buildWhyExplanation(candidate, matchedTerms, roleCategory, freshnessStatus);
 

@@ -1,15 +1,13 @@
 import { searchBenchmarkSource } from "./searchProviders/benchmarkSearchProvider.js";
 import { extractDirectUrlCandidates } from "./searchProviders/directUrlProvider.js";
 import { searchConfiguredProvider } from "./searchProviders/configuredSearchProvider.js";
-import { processPage } from "./pagePipeline.js";
+import { evaluateCandidateUsability, USABILITY_STATES } from "./sourceUsability.js";
 import { rankSources } from "../utils/rankSources.js";
 import { emitDiagnostic } from "../utils/diagnostics.js";
 import { AppError } from "../utils/errors.js";
 
 const MAX_FIND_RESULTS = 10;
 const MAX_FIND_RESPONSE_BYTES = 65536;
-const MAX_SOURCE_PREFLIGHT_ATTEMPTS = 4;
-const SOURCE_PREFLIGHT_TIMEOUT_MS = 1500;
 
 function fitResultsWithinByteLimit(results) {
   const fitted = results.map((r) => ({ ...r }));
@@ -84,59 +82,59 @@ export async function discoverSources(request, deps = {}) {
       };
     }
 
-    const ranked = rankSources(candidates, {
+    const initialRanked = rankSources(candidates, {
       query,
       role,
       freshness,
       now: deps.now
     });
-    let topResults = ranked.slice(0, MAX_FIND_RESULTS).map((entry) => entry.result);
-    if (shouldPreflightConfiguredResults) {
-      const processPageFn = deps.processPage || processPage;
-      let attempts = 0;
-      while (topResults.length > 0 && attempts < MAX_SOURCE_PREFLIGHT_ATTEMPTS) {
-        const candidate = topResults[0];
-        const preflightStartedAt = performance.now();
-        try {
-          await processPageFn(candidate.url, {
-            fetchConfig: { timeoutMs: SOURCE_PREFLIGHT_TIMEOUT_MS },
-            diagnostics: { requestId: requestDiagnostics.requestId }
-          });
-          emitDiagnostic("search.source_preflight", {
-            requestId: requestDiagnostics.requestId,
-            provider,
-            resultCount: 1,
-            httpStatusCategory: "2xx",
-            errorCategory: "none",
-            elapsedMs: Math.round(performance.now() - preflightStartedAt)
-          });
-          break;
-        } catch (error) {
-          if (!(error instanceof AppError) || error.code === "PIPELINE_ERROR") {
-            throw error;
-          }
-          const errorCategory = Number.isInteger(error.upstreamStatus)
-            ? `upstream_http_${error.upstreamStatus}`
-            : (typeof error.code === "string" ? error.code.toLowerCase() : "source_unavailable");
-          emitDiagnostic("search.source_preflight", {
-            requestId: requestDiagnostics.requestId,
-            provider,
-            resultCount: 0,
-            httpStatusCategory: Number.isInteger(error.upstreamStatus)
-              ? `${Math.floor(error.upstreamStatus / 100)}xx`
-              : "unknown",
-            errorCategory,
-            elapsedMs: Math.round(performance.now() - preflightStartedAt),
-            sourceRejectionReasons: { fetch_failed: 1 }
-          });
-          topResults.shift();
-          attempts += 1;
+    let ranked = initialRanked;
+    const preflightRejections = {};
+
+    if (shouldPreflightConfiguredResults && initialRanked.length > 0) {
+      const topCandidates = initialRanked.slice(0, MAX_FIND_RESULTS).map((entry) => entry.result);
+      const usabilityByUrl = await evaluateCandidateUsability(
+        topCandidates,
+        {
+          ...(deps.preflightOptions || {}),
+          diagnostics: { requestId: requestDiagnostics.requestId }
+        },
+        deps
+      );
+
+      let accessibleCount = 0;
+      for (const outcome of usabilityByUrl.values()) {
+        if (outcome.state === USABILITY_STATES.ACCESSIBLE_HTML) {
+          accessibleCount += 1;
+        } else {
+          preflightRejections[outcome.state] = (preflightRejections[outcome.state] || 0) + 1;
         }
       }
+
+      emitDiagnostic("search.source_preflight", {
+        requestId: requestDiagnostics.requestId,
+        provider,
+        resultCount: accessibleCount,
+        httpStatusCategory: accessibleCount > 0 ? "2xx" : "unknown",
+        errorCategory: accessibleCount > 0 ? "none" : "source_unavailable",
+        elapsedMs: Math.round(performance.now() - startedAt),
+        sourceRejectionReasons: preflightRejections
+      });
+
+      ranked = rankSources(candidates, {
+        query,
+        role,
+        freshness,
+        now: deps.now,
+        usabilityByUrl
+      });
     }
+
+    const topResults = ranked.slice(0, MAX_FIND_RESULTS).map((entry) => entry.result);
     const results = fitResultsWithinByteLimit(topResults);
     const sourceRejectionReasons = {
-      ...(providerOutcome?.sourceRejectionReasons || {})
+      ...(providerOutcome?.sourceRejectionReasons || {}),
+      ...preflightRejections
     };
     const deduplicated = Math.max(0, candidates.length - ranked.length);
     if (deduplicated > 0) {

@@ -1,0 +1,175 @@
+import { fetchPage } from "./fetchPage.js";
+import { normalizeCacheUrl } from "./pageCache.js";
+import { AppError } from "../utils/errors.js";
+
+export const USABILITY_STATES = {
+  ACCESSIBLE_HTML: "accessible_html",
+  UNSUPPORTED_CONTENT: "unsupported_content",
+  UPSTREAM_FORBIDDEN: "upstream_forbidden",
+  UPSTREAM_NOT_FOUND: "upstream_not_found",
+  RATE_LIMITED: "rate_limited",
+  DNS_FAILURE: "dns_failure",
+  TIMEOUT: "timeout",
+  NETWORK_FAILURE: "network_failure",
+  UNKNOWN: "unknown"
+};
+
+const DEFAULT_CACHE_TTL_MS = 60000;
+const DEFAULT_CACHE_MAX_ENTRIES = 200;
+const DEFAULT_MAX_CANDIDATES = 5;
+const DEFAULT_CONCURRENCY = 3;
+const DEFAULT_TIMEOUT_MS = 1800;
+const PREFLIGHT_MAX_BYTES = 131072; // 128 KiB bounded probe
+
+export function classifyUsabilityError(error) {
+  if (!error) return USABILITY_STATES.UNKNOWN;
+  const code = String(error.code || "").toUpperCase();
+  const status = error.upstreamStatus;
+
+  if (code === "UNSUPPORTED_CONTENT_TYPE") return USABILITY_STATES.UNSUPPORTED_CONTENT;
+  if (code === "DNS_RESOLUTION_FAILED") return USABILITY_STATES.DNS_FAILURE;
+  if (code === "UPSTREAM_TIMEOUT") return USABILITY_STATES.TIMEOUT;
+  if (status === 401 || status === 403) return USABILITY_STATES.UPSTREAM_FORBIDDEN;
+  if (status === 404 || status === 410) return USABILITY_STATES.UPSTREAM_NOT_FOUND;
+  if (status === 429 || status === 503) return USABILITY_STATES.RATE_LIMITED;
+  if (code === "UPSTREAM_HTTP_ERROR" || code === "NETWORK_ERROR" || code === "TOO_MANY_REDIRECTS") {
+    return USABILITY_STATES.NETWORK_FAILURE;
+  }
+  return USABILITY_STATES.UNKNOWN;
+}
+
+export function createUsabilityCache(options = {}) {
+  const ttlMs = options.ttlMs ?? DEFAULT_CACHE_TTL_MS;
+  const maxEntries = options.maxEntries ?? DEFAULT_CACHE_MAX_ENTRIES;
+  const now = options.now ?? (() => Date.now());
+  const store = new Map();
+  const inFlight = new Map();
+
+  function get(rawUrl) {
+    const key = normalizeCacheUrl(rawUrl);
+    if (!key || !store.has(key)) return null;
+    const entry = store.get(key);
+    if (now() - entry.cachedAt >= ttlMs) {
+      store.delete(key);
+      return null;
+    }
+    store.delete(key);
+    store.set(key, entry);
+    return { ...entry.value };
+  }
+
+  function set(rawUrl, value) {
+    const key = normalizeCacheUrl(rawUrl);
+    if (!key || maxEntries <= 0) return;
+    if (store.has(key)) {
+      store.delete(key);
+    } else if (store.size >= maxEntries) {
+      const oldest = store.keys().next().value;
+      if (oldest !== undefined) store.delete(oldest);
+    }
+    store.set(key, { value: { ...value }, cachedAt: now() });
+  }
+
+  async function getOrProbe(rawUrl, probeFn) {
+    const cached = get(rawUrl);
+    if (cached) {
+      return { ...cached, fromCache: true };
+    }
+    const key = normalizeCacheUrl(rawUrl);
+    if (key && inFlight.has(key)) {
+      const shared = await inFlight.get(key);
+      return { ...shared, fromCache: true };
+    }
+    const promise = (async () => {
+      const result = await probeFn();
+      set(rawUrl, result);
+      return result;
+    })();
+    if (key) inFlight.set(key, promise);
+    try {
+      const res = await promise;
+      return { ...res, fromCache: false };
+    } finally {
+      if (key) inFlight.delete(key);
+    }
+  }
+
+  function clear() {
+    store.clear();
+    inFlight.clear();
+  }
+
+  return { get, set, getOrProbe, clear };
+}
+
+export const defaultUsabilityCache = createUsabilityCache();
+
+export async function probeSingleSource(url, options = {}, deps = {}) {
+  const startedAt = performance.now();
+  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+
+  try {
+    if (deps.processPage) {
+      await deps.processPage(url, {
+        fetchConfig: { timeoutMs },
+        diagnostics: options.diagnostics
+      });
+    } else {
+      const fetchFn = deps.fetchPage || fetchPage;
+      await fetchFn(
+        url,
+        { timeoutMs, maxBytes: PREFLIGHT_MAX_BYTES, maxRedirects: 3 },
+        { ...(deps.fetchDeps || {}), resolveHost: deps.resolveHost }
+      );
+    }
+    return {
+      state: USABILITY_STATES.ACCESSIBLE_HTML,
+      latencyMs: Math.round(performance.now() - startedAt),
+      errorCategory: null
+    };
+  } catch (error) {
+    if (!(error instanceof AppError) || error.code === "PIPELINE_ERROR") {
+      throw error;
+    }
+    return {
+      state: classifyUsabilityError(error),
+      latencyMs: Math.round(performance.now() - startedAt),
+      errorCategory: Number.isInteger(error.upstreamStatus)
+        ? `upstream_http_${error.upstreamStatus}`
+        : String(error.code || "source_unavailable").toLowerCase()
+    };
+  }
+}
+
+/**
+ * Evaluates usability of up to maxCandidates with bounded concurrency and short-lived caching.
+ */
+export async function evaluateCandidateUsability(candidates, options = {}, deps = {}) {
+  const maxCandidates = options.maxCandidates ?? (Number(process.env.FIND_PREFLIGHT_MAX_CANDIDATES) || DEFAULT_MAX_CANDIDATES);
+  const concurrency = Math.max(1, options.concurrency ?? (Number(process.env.FIND_PREFLIGHT_CONCURRENCY) || DEFAULT_CONCURRENCY));
+  const timeoutMs = options.timeoutMs ?? (Number(process.env.FIND_PREFLIGHT_TIMEOUT_MS) || DEFAULT_TIMEOUT_MS);
+  const cache = deps.usabilityCache || defaultUsabilityCache;
+
+  const targets = candidates.slice(0, maxCandidates);
+  const results = new Map();
+  let index = 0;
+
+  async function worker() {
+    while (index < targets.length) {
+      const current = targets[index];
+      index += 1;
+      const key = normalizeCacheUrl(current.url);
+      if (!key || results.has(key)) continue;
+
+      const outcome = await cache.getOrProbe(key, () =>
+        probeSingleSource(current.url, { timeoutMs, diagnostics: options.diagnostics }, deps)
+      );
+      results.set(key, outcome);
+    }
+  }
+
+  const workers = Array.from({ length: Math.min(concurrency, targets.length) }, () => worker());
+  await Promise.all(workers);
+
+  return results;
+}

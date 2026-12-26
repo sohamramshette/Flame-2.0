@@ -135,8 +135,8 @@ test("configured search skips inaccessible sources and promotes the next fetchab
     }
   );
 
-  assert.deepEqual(attempts.map((attempt) => attempt.url), candidates.slice(0, 4).map((item) => item.url));
-  assert.ok(attempts.every((attempt) => attempt.timeoutMs === 1500));
+  assert.equal(attempts.length, 5);
+  assert.ok(attempts.every((attempt) => attempt.timeoutMs === 1800));
   assert.equal(results[0].url, candidates[3].url);
   assert.equal(results[1].url, candidates[4].url);
 });

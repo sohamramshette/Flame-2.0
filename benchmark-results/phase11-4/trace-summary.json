@@ -1,0 +1,85 @@
+﻿{
+  "totalRequests": 557,
+  "requestsByEndpoint": {
+    "/find": 86,
+    "/inspect": 250,
+    "/open": 221
+  },
+  "errorCountsByCategory": {
+    "response_too_large": 2,
+    "unsupported_content_type": 8,
+    "upstream_http_error": 18,
+    "no_readable_content": 2,
+    "upstream_timeout": 2,
+    "network_error": 3
+  },
+  "sourceRejectionCounts": {
+    "unsupported_content": 33,
+    "upstream_forbidden": 56,
+    "unknown": 127,
+    "credentialed_url": 3,
+    "timeout": 37,
+    "rate_limited": 6,
+    "dns_failure": 3,
+    "upstream_not_found": 9,
+    "network_failure": 5
+  },
+  "cacheHitRate": 0.0837,
+  "cacheHits": 18,
+  "cacheMisses": 197,
+  "averageLatencyMs": {
+    "overall": 718.83,
+    "/find": 1932.6,
+    "/inspect": 935.21,
+    "/open": 1.74
+  },
+  "emptyFindResponses": 0,
+  "emptyInspectOutlines": 0,
+  "missingSliceIds": 0,
+  "truncatedOpenResponses": 0,
+  "warningFrequency": {
+    "other": 86
+  },
+  "topFailingDomains": [
+    {
+      "domain": "www.ibm.com",
+      "count": 2
+    },
+    {
+      "domain": "www.sec.gov",
+      "count": 2
+    },
+    {
+      "domain": "annual-statements.com",
+      "count": 1
+    },
+    {
+      "domain": "ca.investing.com",
+      "count": 1
+    },
+    {
+      "domain": "constitutioncenter.org",
+      "count": 1
+    },
+    {
+      "domain": "data.fca.org.uk",
+      "count": 1
+    },
+    {
+      "domain": "dl.acm.org",
+      "count": 1
+    },
+    {
+      "domain": "form10k.levelfields.ai",
+      "count": 1
+    },
+    {
+      "domain": "fortune.com",
+      "count": 1
+    },
+    {
+      "domain": "ieeexplore.ieee.org",
+      "count": 1
+    }
+  ]
+}

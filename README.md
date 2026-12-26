@@ -12,7 +12,7 @@ No Python service, database, browser automation, or external AI API is used.
 
 ## Prerequisites
 
-- **Node.js 24 LTS** (pinned in `.nvmrc`; `>=24.15.0` declared in `engines` to satisfy `jsdom@31.3.0` and its `undici@8.14.1` dependency, and `>=22` required by the official Flame `run-benchmark.sh` script). **Node.js 20 is not supported** (`jsdom@31.3.0` crashes at load due to missing `zlib.createZstdDecompress`).
+- Node.js 20+ (verified on Node.js 24.18.0)
 - npm 10+
 
 ## Installation
@@ -30,20 +30,7 @@ NODE_ENV=development
 FETCH_TIMEOUT_MS=10000
 FETCH_MAX_BYTES=2097152
 FETCH_MAX_REDIRECTS=3
-
-# Optional general web search provider for POST /find
-# Supported value: tavily
-# When unset, general discovery is unconfigured and returns {"results": []}.
-SEARCH_PROVIDER=
-TAVILY_API_KEY=
-# Legacy fallback; TAVILY_API_KEY takes precedence when both are set.
-SEARCH_API_KEY=
-
-# Optional, credential-safe JSON logs for search and fetch diagnostics
-SMARTSLICE_DIAGNOSTICS=false
 ```
-
-Set `SMARTSLICE_DIAGNOSTICS=true` to emit structured diagnostics containing request IDs, query lengths, provider/result metadata, status/error categories, elapsed time, and source rejection counts. Queries, URLs, credentials, and response bodies are not logged.
 
 ## Development Commands
 
@@ -90,12 +77,10 @@ Vite proxies `/api/*` requests from `http://localhost:5173` to `http://127.0.0.1
 
 ## Phase 7 Source Discovery & `/find`
 
-- **Discovery Priority:** (1) Benchmark-supplied `source.search_url` (fetched via SSRF-safe `fetchPage` with no fallback to other sites on failure), (2) direct public HTTP(S) URLs embedded in `query`, (3) optional configured search provider (`SEARCH_PROVIDER=tavily` + `TAVILY_API_KEY`; legacy `SEARCH_API_KEY` remains a fallback).
-- **Unconfigured Provider Behavior:** When `SEARCH_PROVIDER` / both API-key variables are unset, `getSearchProviderStatus()` reports `{ configured: false, provider: null, reason: "unconfigured" }` (also supports `"missing_provider"`, `"unsupported_provider"`, `"missing_api_key"`, and `"ready"`). `POST /find` never fabricates results and returns HTTP `200` with `{"results": []}` while preserving `agent-search/1` contract compliance. Benchmark `source.search_url` and direct URL queries continue to work without any search API key.
+- **Discovery Priority:** (1) Benchmark-supplied `source.search_url` (fetched via SSRF-safe `fetchPage` with no fallback to other sites on failure), (2) direct public HTTP(S) URLs embedded in `query`, (3) optional configured search provider (`SEARCH_PROVIDER=tavily` + `SEARCH_API_KEY` env vars; returns `[]` when unconfigured).
 - **Source Ranking (`backend/src/utils/rankSources.js`):** Deduplicates by normalized URL, ranks using source-level BM25 (`title: 4`, `snippet: 3`, `urlPath: 1.5`) + query-term overlap, role-aware signals (`engineering`, `finance`, `security`, `legal`, with general fallback for arbitrary roles), freshness (`max_age_days` boosts recent dated results, penalizes stale dated results, and retains undated sources neutrally), conservative `trust` (`0.1`–`0.95`), and deterministic `why` (`<= 300` chars).
-- **Official Local Benchmark Smoke Check:** Download the official starter from `https://hack.produck.dev/flame/run-benchmark.sh` (requires Bash and Node.js 22+; not committed in this repository) and run in local `MODE=check` only (do **not** submit practice/final runs during local verification):
+- **Local Benchmark Smoke Check:**
   ```bash
-  export MODE=check
   export ENGINE_CMD="node backend/src/server.js"
   export PORT=8787
   export QUERY="https://example.com/"
@@ -157,3 +142,4 @@ fetchPage(url) -> parsePage(html, finalUrl) -> extractContent(parsed) -> segment
 
 - **Supported:** Static public HTML (`text/html`, `application/xhtml+xml`) over HTTP (`80`) and HTTPS (`443`).
 - **Limitations:** Static HTML extraction does not execute client-side JavaScript and may not support heavily dynamic SPAs or authenticated pages. Fetching does not guarantee permission to use or redistribute webpage content.
+
